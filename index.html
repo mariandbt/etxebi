@@ -1,0 +1,1444 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Etxebizitzaren arazoa · Problemática de la vivienda en Donostia y España</title>
+<meta name="description" content="Datos verificables sobre la vivienda en Donostia y España: alquiler, ingresos, propietarios, vivienda protegida, desahucios, población, turismo y un mapa por barrios, con sus fuentes.">
+<meta property="og:title" content="Etxebizitzaren arazoa · Problemática de la vivienda">
+<meta property="og:description" content="Datos sobre la vivienda en Donostia y España, con mapa por barrios y fuentes originales.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#4a5e9b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,800&display=swap">
+<style>
+  /* Paleta del cartel «Etxegabetzea gelditu dezagun» y tamaños base (antes los ponía claude.ai) */
+  :root {
+    --color-bg: #f4eedf; --color-panel: #fbf7ee; --color-fg: #1c2a55; --color-fg-muted: #5b6488; --color-border-line: #e2d8c2;
+    --chart-1: #c2620a; --chart-2: #3d5390; --chart-3: #2f7a68; --chart-4: #a8434f; --chart-5: #7d6a2c; --chart-6: #6b7fb8; --chart-7: #9a4d00; --chart-8: #5b6488;
+    --cds-chart-axis: #b9ae95; --cds-chart-grid: #e6dcc6; --cds-chart-muted: #b3ad9f; --cds-chart-reference: #7d8299;
+    --cds-text-secondary: #5b6488; --cds-surface-popover: #fbf7ee; --cds-border: #d9cdb3; --cds-shadow-popover: 0 4px 16px rgba(28, 42, 85, 0.15);
+    --font-anthropic-sans: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-anthropic-serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --cds-font-size-caption: 13px; --cds-font-size-body: 15px; --cds-font-size-heading: 17px; --cds-font-size-title: 28px; --cds-font-weight-medium: 600;
+    --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 18px; --cds-gap-xl: 28px;
+    --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 18px; --cds-pad-xl: 28px; --cds-radius: 3px;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --color-bg: #121a33; --color-panel: #1b2546; --color-fg: #f4eedf; --color-fg-muted: #a9b1cc; --color-border-line: #2b3558;
+      --chart-1: #f39a2e; --chart-2: #8fa3dd; --chart-3: #5fbfa8; --chart-4: #e0707e; --chart-5: #d9b27a; --chart-6: #b5c3ee; --chart-7: #f7c27a; --chart-8: #a9b1cc;
+      --cds-chart-axis: #4a557d; --cds-chart-grid: #26305a; --cds-chart-muted: #59638a; --cds-chart-reference: #8f98bd;
+      --cds-text-secondary: #a9b1cc; --cds-surface-popover: #1b2546; --cds-border: #33406b; --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.45);
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.5;
+    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+  img, svg { max-width: 100%; }
+  [hidden] { display: none !important; }
+  a { color: inherit; }
+  a:focus-visible, button:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible { outline: 2px solid #f39a1e; outline-offset: 2px; }
+  .dash-select { appearance: none; -webkit-appearance: none; font: inherit; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px 32px 8px 10px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(135deg, currentColor 50%, transparent 50%); background-position: calc(100% - 16px) 52%, calc(100% - 11px) 52%; background-size: 5px 5px; background-repeat: no-repeat; }
+  .hs-chart:has(svg) { min-height: 0; }
+  .skip { position: absolute; left: -9999px; top: 8px; background: #f39a1e; color: #1c2a55; padding: 8px 12px; border-radius: 3px; z-index: 10; }
+  .skip:focus { left: 16px; }
+  .site-foot { max-width: 980px; margin: 40px auto 0; padding-top: 18px; border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 8px; }
+  .site-foot p { margin: 0; max-width: 80ch; }
+  @media print { body { padding: 0; } .hs-panel[hidden] { display: block !important; } .skip { display: none; } }
+</style>
+<script src="js/d3.v7.8.5.min.js"></script>
+<script src="datos/espana.js"></script>
+<script src="datos/donostia.js"></script>
+<script src="js/dash.js"></script>
+<style>
+  .hs { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+  .hs-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); padding-block: var(--cds-pad-md) 0; }
+  .hs-hero { container-type: inline-size; --poster-blue: #4a5e9b; --poster-cream: #f4eedf; --poster-orange: #f7ab45; position: relative; overflow: hidden; border-radius: var(--cds-radius); padding: clamp(24px, 5vw, 48px) clamp(18px, 5vw, 48px);
+    background-color: var(--poster-blue);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.1  0 0 0 0 0.15  0 0 0 0 0.3  0 0 0 0.22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    display: flex; flex-direction: column; gap: 6px; }
+  .hs-hero-kicker { margin: 0; color: var(--poster-orange); font-size: clamp(1.15rem, 2.6vw, 1.5rem); font-weight: 700; line-height: 1.2; }
+  .hs-title { margin: 0; font-family: var(--font-anthropic-serif); font-weight: 800; text-transform: uppercase; line-height: 1; letter-spacing: .01em; color: var(--poster-cream); display: flex; flex-direction: column; text-wrap: balance; }
+  .hs-title-l { font-size: clamp(1.3rem, 8cqi, 5rem); white-space: nowrap; }
+  .hs-lede { font-size: 1.15rem; line-height: 1.5; max-width: 68ch; margin: 0; }
+  .hs-lede b, .hs-p b { font-variant-numeric: tabular-nums; }
+  .hs-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .hs-tile { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); min-width: 0; }
+  .hs-tile-k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .hs-tile-v { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+  .hs-tile-n { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.4; }
+  .hs-sec { display: flex; flex-direction: column; gap: var(--cds-gap-md); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-xl); }
+  .hs-sec-tag { align-self: flex-start; font-size: var(--cds-font-size-caption); letter-spacing: .08em; text-transform: uppercase; background: #f39a1e; color: #1c2a55; padding: 3px 10px; border-radius: 999px; font-weight: var(--cds-font-weight-medium); }
+  .hs-sec-tag i { font-style: normal; }
+  .hs-h2 { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.75rem; margin: 0; text-wrap: balance; }
+  .hs-h3 { font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); margin: 0; text-wrap: balance; }
+  .hs-p { line-height: 1.6; max-width: 70ch; margin: 0; }
+  .hs-grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--cds-gap-lg); }
+  .hs-fig { display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .hs-cap { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.45; margin: 0; }
+  .hs-chart { position: relative; min-height: 220px; width: 100%; }
+  .hs-chart svg { display: block; overflow: visible; }
+  .hs-chart text { font-size: 12px; fill: var(--cds-text-secondary); font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .hs-chart .hs-lab { fill: var(--color-fg); }
+  .hs-chart .hs-val { fill: var(--color-fg); }
+  .hs-chart .hs-end { font-weight: 600; }
+  .hs-chart .domain { stroke: var(--cds-chart-axis); }
+  .hs-chart .tick line { stroke: var(--cds-chart-grid); }
+  .hs-tip { position: absolute; pointer-events: none; z-index: 5; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: 6px 9px; font-size: 12px; line-height: 1.45; color: var(--color-fg); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .hs-tip span { color: var(--cds-text-secondary); }
+  .hs-empty { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; padding: var(--cds-pad-md) 0; }
+  .hs-callout { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  .hs-callout .hs-p { max-width: none; }
+  .hs-list { margin: 0; padding-left: 1.2em; display: flex; flex-direction: column; gap: var(--cds-gap-sm); line-height: 1.55; max-width: 72ch; }
+  .hs-time { display: grid; grid-template-columns: max-content 1fr; gap: var(--cds-gap-sm) var(--cds-gap-md); margin: 0; line-height: 1.5; }
+  .hs-time dt { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: 2px; }
+  .hs-time dd { margin: 0; max-width: 64ch; }
+  .hs-foot details { border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .hs-foot summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  .hs-foot ul { line-height: 1.6; padding-left: 1.2em; }
+  .hs a { color: inherit; }
+  .hs-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin-top: var(--cds-pad-md); }
+  .hs-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 10px 14px; font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; border-radius: var(--cds-radius) var(--cds-radius) 0 0; }
+  .hs-tab:hover { color: var(--color-fg); background: var(--color-panel); }
+  .hs-tab[aria-selected="true"] { color: var(--color-fg); border-bottom: 3px solid #f39a1e; font-weight: var(--cds-font-weight-medium); }
+  .hs-tab:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .hs-panel-in { display: flex; flex-direction: column; gap: var(--cds-gap-xl); }
+  .hs-src-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: var(--cds-gap-md); }
+  .hs-src { display: flex; flex-direction: column; gap: 6px; padding: var(--cds-pad-lg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); text-decoration: none; color: var(--color-fg); min-width: 0; }
+  .hs-src:hover { border-color: var(--color-fg-muted); }
+  .hs-src:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .hs-src-type { font-size: var(--cds-font-size-caption); letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); }
+  .hs-src-name { font-weight: var(--cds-font-weight-medium); }
+  .hs-src-name::after { content: " ↗"; color: var(--color-fg-muted); }
+  .hs-src-desc { font-size: var(--cds-font-size-caption); line-height: 1.5; color: var(--color-fg-muted); }
+  .hs-cases { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--cds-gap-sm); max-width: 78ch; }
+  .hs-case { display: grid; grid-template-columns: 4.2em 1fr; gap: var(--cds-gap-md); padding: var(--cds-pad-md) 0; border-top: 1px solid var(--color-border-line); }
+  .hs-case-y { font-variant-numeric: tabular-nums; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); padding-top: 2px; }
+  .hs-case-b { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+  .hs-case-n { font-weight: var(--cds-font-weight-medium); }
+  .hs-case-c { font-size: var(--cds-font-size-caption); }
+  .hs-case-t { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; }
+  .hs-pill { display: inline-block; font-size: 11px; font-weight: 400; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--color-border-line); color: var(--color-fg-muted); vertical-align: 1px; }
+  .hs-tiles-wide { grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); }
+  .hs-tiles-wide .hs-tile-k { font-size: var(--cds-font-size-body); color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+  .hs-steps { margin: 0; padding-left: 1.4em; display: flex; flex-direction: column; gap: var(--cds-gap-md); line-height: 1.6; max-width: 74ch; }
+  .hs-case-src { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: var(--cds-font-size-caption); }
+  .hs-case-src span { color: var(--color-fg-muted); }
+  .mp-msg { margin: 0; padding: var(--cds-pad-lg); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .hs-args { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: var(--cds-gap-lg); }
+  .hs-arg { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-sm); min-width: 0; }
+  .hs-arg .hs-p { max-width: none; }
+  .hs-arg-q { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: 1.25rem; margin: 0; text-wrap: balance; }
+  .hs-arg-k { font-size: var(--cds-font-size-caption); letter-spacing: .06em; text-transform: uppercase; color: var(--color-fg-muted); margin-top: var(--cds-gap-xs); }
+  .hs-h4 { font-size: var(--cds-font-size-body); font-weight: var(--cds-font-weight-medium); margin: 0; }
+  .hs-props li { padding-left: 2px; }
+  .hs-tablewrap { overflow-x: auto; }
+  .hs-table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; font-size: var(--cds-font-size-body); }
+  .hs-table th, .hs-table td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--color-border-line); }
+  .hs-table th { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+  .hs-table td + td, .hs-table th + th { text-align: right; }
+  .hs-tr-total td { font-weight: var(--cds-font-weight-medium); }
+  .hs-srcline { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.6; max-width: 80ch; }
+  .hs-srcline a { color: var(--color-fg-muted); }
+  .mp-head { display: flex; flex-direction: column; gap: 4px; }
+  .mp-title { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+  .mp-desc { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); line-height: 1.5; max-width: 80ch; }
+  .mp { display: flex; flex-direction: column; gap: var(--cds-gap-md); min-height: 420px; }
+  .mp-ui { display: flex; flex-wrap: wrap; gap: var(--cds-gap-md) var(--cds-gap-lg); align-items: flex-end; }
+  .mp-f { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1 1 200px; }
+  .mp-f .dash-select { width: 100%; max-width: 100%; }
+  .mp-chk { flex-direction: row; align-items: center; gap: 6px; flex: 0 0 auto; }
+  .mp-k { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .mp-v { color: var(--color-fg); font-variant-numeric: tabular-nums; }
+  .mp-range { width: 100%; accent-color: var(--color-fg); }
+  .mp-play { appearance: none; font: inherit; padding: 8px 14px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+  .mp-play:hover { border-color: var(--color-fg-muted); }
+  .mp-play:focus-visible, .mp-range:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+  .mp-box { position: relative; width: 100%; min-height: 340px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; background: var(--color-bg); }
+  .mp-svg { display: block; overflow: hidden; }
+  .mp-svg .mp-lab { font-size: 10px; fill: var(--color-fg-muted); pointer-events: none; font-family: var(--font-anthropic-sans); paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; }
+  .mp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
+  .mp-ramp { display: inline-flex; }
+  .mp-sw { width: 28px; height: 12px; display: inline-block; }
+  .hs-foot-in summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
+  @media print { .hs-tabs { display: none; } .hs-panel + .hs-panel { break-before: page; } }
+  @media (max-width: 520px) { .hs-time { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<a class="skip" href="#contenido">Saltar al contenido</a>
+<main id="contenido">
+<article class="hs" lang="es">
+  <header class="hs-head" id="top">
+    <div class="hs-hero">
+      <p class="hs-hero-kicker" lang="es">Problemática de la vivienda · España y Donostia</p>
+      <h1 class="hs-title" lang="eu"><span class="hs-title-l">Etxebizitzaren</span> <span class="hs-title-l">arazoa</span></h1>
+    </div>
+    <nav class="hs-tabs" role="tablist" aria-label="Apartados del estudio">
+      <button type="button" class="hs-tab" role="tab" data-tab="espana" aria-controls="espana" aria-selected="true">España</button>
+      <button type="button" class="hs-tab" role="tab" data-tab="donostia" aria-controls="donostia" aria-selected="false">Donostia</button>
+      <button type="button" class="hs-tab" role="tab" data-tab="mapa" aria-controls="mapa" aria-selected="false">Mapa de Donostia</button>
+      <button type="button" class="hs-tab" role="tab" data-tab="fuentes" aria-controls="fuentes" aria-selected="false">Fuentes útiles</button>
+    </nav>
+  </header>
+
+  <div class="hs-panel" id="espana" role="tabpanel" aria-label="España">
+    <div class="hs-panel-in">
+      <p class="hs-lede" data-read lang="es">Esta pestaña da el marco común: los datos de España y su comparación con otros países europeos. Entre el segundo trimestre de 2025 y el segundo trimestre de 2026 (de abril a junio), el precio de la vivienda en España subió un <b data-draw="num" data-source="hp_summary" data-field="yoy_pct" data-row="0" data-fmt="pct1">—</b>. Hoy está un <b data-draw="num" data-source="hp_summary" data-field="vs_peak_pct" data-row="0" data-fmt="pct1">—</b> más cara que en su anterior máximo, el verano de 2007, justo antes de que estallara la burbuja inmobiliaria (en euros de cada momento, sin descontar la inflación).</p>
+      <p class="hs-srcline">Fuente: <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=80270" target="_blank" rel="noopener">INE, Índice de Precios de Vivienda</a>.</p>
+
+      <section class="hs-tiles" id="headline" aria-label="Cifras principales">
+        <div class="hs-tile">
+          <div class="hs-tile-k">Subida del precio de la vivienda en un año</div>
+          <div class="hs-tile-v" data-draw="num" data-source="hp_summary" data-field="yoy_pct" data-row="0" data-fmt="pct1">—</div>
+          <div class="hs-tile-n">Del 2.º trimestre de 2025 al 2.º trimestre de 2026 (INE)</div>
+        </div>
+        <div class="hs-tile">
+          <div class="hs-tile-k">Viviendas terminadas por cada hogar nuevo</div>
+          <div class="hs-tile-v" data-draw="num" data-source="supply_gap" data-field="homes_per_household" data-row="0" data-fmt="dec2">—</div>
+          <div class="hs-tile-n">2025 (Banco de España)</div>
+        </div>
+        <div class="hs-tile">
+          <div class="hs-tile-k">Inquilinos que gastan más del 40 % de sus ingresos en vivienda</div>
+          <div class="hs-tile-v" data-draw="num" data-source="eurostat_overburden_by_tenure" data-field="overburden_pct" data-where="country=Spain&amp;year=2025&amp;tenure=RENT_MKT" data-fmt="pct1">—</div>
+          <div class="hs-tile-n">Alquiler a precio de mercado, 2025. Media de la UE: <span data-draw="num" data-source="eurostat_overburden_by_tenure" data-field="overburden_pct" data-where="country=EU-27&amp;year=2025&amp;tenure=RENT_MKT" data-fmt="pct1">—</span> (Eurostat)</div>
+        </div>
+        <div class="hs-tile">
+          <div class="hs-tile-k">Edad media a la que los jóvenes se van de casa</div>
+          <div class="hs-tile-v" data-draw="num" data-source="eurostat_age_leaving_home" data-field="age" data-where="country=Spain&amp;year=2025" data-fmt="dec1">—</div>
+          <div class="hs-tile-n">España, 2025. Media de la UE: <span data-draw="num" data-source="eurostat_age_leaving_home" data-field="age" data-where="country=EU-27&amp;year=2025" data-fmt="dec1">—</span> (Eurostat)</div>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="prices">
+        <div class="hs-sec-tag"><i>1</i> · Precios</div>
+        <h2 class="hs-h2">El precio de compra, desde la burbuja de 2007 hasta hoy</h2>
+        <p class="hs-p" data-read lang="es">Desde el verano de 2007 los precios bajaron durante casi siete años y tocaron fondo a principios de 2014. Desde entonces han subido un <b data-draw="num" data-source="hp_summary" data-field="vs_trough_pct" data-row="0" data-fmt="pct0">—</b>. Si se descuenta la inflación, aún están un <b data-draw="num" data-source="oecd_es_summary" data-field="real_vs_2007_pct" data-row="0" data-fmt="apct1">—</b> por debajo de los de 2007. La OCDE compara el precio con los ingresos de la población: tomando 2015 como 100, ese indicador estaba en <b data-draw="num" data-source="oecd_house_price_ratios" data-field="price_to_income" data-where="country=Spain&amp;year=2019" data-fmt="dec1">—</b> en 2019 y en <b data-draw="num" data-source="oecd_house_price_ratios" data-field="price_to_income" data-where="country=Spain&amp;year=2025" data-fmt="dec1">—</b> en 2025.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=80270" target="_blank" rel="noopener">INE, Índice de Precios de Vivienda</a> · <a href="https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/ESP.A..?format=csvfilewithlabels" target="_blank" rel="noopener">OCDE, indicadores de precios de la vivienda</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Evolución del precio de la vivienda en España, 2007 a 2026</h3>
+          <div class="hs-chart" id="chart-prices" data-draw="prices" data-source="ine_house_prices"></div>
+          <p class="hs-cap">Índice: 100 es el precio medio de 2025. Un valor de 80 significa que la vivienda costaba un 20 % menos que en 2025.</p>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="europa">
+        <div class="hs-sec-tag"><i>2</i> · España en Europa</div>
+        <h2 class="hs-h2">Gasto de los inquilinos, propiedad y vivienda social</h2>
+        <p class="hs-p" data-read lang="es">En España, el <b data-draw="num" data-source="eurostat_tenure" data-field="owner_pct" data-where="country=Spain" data-fmt="pct1">—</b> de la población vive en una vivienda propia, el <b data-draw="num" data-source="eurostat_tenure" data-field="renter_market_pct" data-where="country=Spain" data-fmt="pct1">—</b> paga un alquiler a precio de mercado y el <b data-draw="num" data-source="eurostat_tenure" data-field="renter_reduced_or_free_pct" data-where="country=Spain" data-fmt="pct1">—</b> paga un alquiler reducido o no paga (vivienda social, alquiler protegido o vivienda cedida). La vivienda social de alquiler es entre el <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=social_es_low" data-fmt="pct1">—</b> y el <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=social_es_high" data-fmt="pct1">—</b> de las viviendas, según cómo se cuente; la media de la UE es de cerca del <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=social_eu" data-fmt="pct1">—</b>.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho07c/default/table" target="_blank" rel="noopener">Eurostat, sobrecarga por gastos de vivienda</a> · <a href="https://ec.europa.eu/eurostat/databrowser/view/ilc_lvho02/default/table" target="_blank" rel="noopener">Eurostat, régimen de tenencia</a> · <a href="https://www.housingeurope.eu/wp-content/uploads/2025/10/spain_the_state_of_housing_in_the_eu_2025_digital.pdf" target="_blank" rel="noopener">Housing Europe</a> · <a href="https://www.funcas.es/revista/europes-housing-challenge-assessing-affordability-in-the-eu-and-spain/" target="_blank" rel="noopener">Funcas</a> · Banco de España, citado por <a href="https://www.euronews.com/business/2026/06/09/spain-trapped-in-rental-crisis-up-to-half-of-wages-go-on-housing" target="_blank" rel="noopener">Euronews</a> (la noticia no identifica el documento).</p>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Inquilinos que gastan más del 40 % de sus ingresos en vivienda, 2025</h3>
+            <div class="hs-chart" id="chart-overburden" data-draw="overburden" data-source="eurostat_overburden_by_tenure"></div>
+            <p class="hs-cap">Solo inquilinos que pagan precio de mercado.</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Propiedad o alquiler, 2025</h3>
+            <div class="hs-chart" id="chart-tenure" data-draw="tenure" data-source="eurostat_tenure"></div>
+            <p class="hs-cap">«Propiedad»: vivienda propia, pagada o con hipoteca. «Alquiler de mercado»: alquiler al precio normal. «Reducido o gratuito»: alquiler social o protegido, o vivienda cedida.</p>
+          </div>
+        </div>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Vivienda social sobre el total de viviendas</h3>
+          <div class="hs-chart" id="chart-social" data-draw="social" data-source="reference_figures"></div>
+          <p class="hs-cap">«Estricta» cuenta solo el alquiler social; «amplia» suma el alquiler por debajo del precio de mercado.</p>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="policy">
+        <div class="hs-sec-tag"><i>3</i> · Marco legal</div>
+        <h2 class="hs-h2">Las leyes estatales que también se aplican en Donostia</h2>
+        <dl class="hs-time" id="policy-timeline">
+          <dt>Mayo 2023</dt><dd>Ley 12/2023 por el derecho a la vivienda. Permite declarar «zonas tensionadas», donde el alquiler de un contrato nuevo no puede superar al del contrato anterior, y los propietarios con muchas viviendas tienen un precio máximo de referencia. Donostia es zona tensionada desde mayo de 2025.</dd>
+          <dt>2024-2025</dt><dd>La subida anual de los alquileres en curso pasa a calcularse con un índice propio (IRAV) en lugar del IPC. Se elimina el permiso de residencia por comprar una vivienda cara («golden visa», abril de 2025).</dd>
+          <dt>2025</dt><dd>Empieza a funcionar el registro estatal de alquileres turísticos y de corta duración.</dd>
+        </dl>
+        <p class="hs-p" data-read lang="es">Cataluña fue la primera comunidad en aplicar los topes, en marzo de 2024. Fedea comparó Barcelona, con topes, y Madrid, sin ellos, hasta finales de 2025: el alquiler anunciado subió un <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=rent_bcn_capped" data-fmt="pct1">—</b> en Barcelona y un <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=rent_mad" data-fmt="pct1">—</b> en Madrid, y los anuncios de alquiler bajaron un <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=listings_bcn" data-fmt="apct1">—</b> en Barcelona y subieron un <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=listings_mad" data-fmt="pct1">—</b> en Madrid.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.boe.es/eli/es/l/2023/05/24/12" target="_blank" rel="noopener">BOE, Ley 12/2023</a> · <a href="https://www.euskadi.eus/contenidos/anuncio_tablon/inf_2799380/es_def/adjuntos/ZT-Donostia-cas-BOPV.pdf" target="_blank" rel="noopener">BOPV, declaración de zona tensionada de Donostia</a> · <a href="https://documentos.fedea.net/pubs/ap/2026/ap2026-15.pdf" target="_blank" rel="noopener">Fedea, Apuntes 2026/15</a>.</p>
+      </section>
+
+      <section class="hs-sec" id="supply">
+        <div class="hs-sec-tag"><i>4</i> · Construcción</div>
+        <h2 class="hs-h2">Viviendas nuevas y hogares nuevos</h2>
+        <p class="hs-p" data-read lang="es">En 2006 se dieron licencias para construir <b data-draw="num" data-source="eurostat_building_permits_spain" data-field="permits_thousands" data-where="year=2006" data-fmt="thou">—</b> viviendas nuevas; en 2013, <b data-draw="num" data-source="eurostat_building_permits_spain" data-field="permits_thousands" data-where="year=2013" data-fmt="thou">—</b>, y en 2025, <b data-draw="num" data-source="eurostat_building_permits_spain" data-field="permits_thousands" data-where="year=2025" data-fmt="thou">—</b>. Según el Banco de España, en 2025 se formaron unos <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=households_2025" data-fmt="int">—</b> hogares nuevos y se terminaron unas <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=completions_2025" data-fmt="int">—</b> viviendas; desde 2021 la diferencia acumulada es de unas <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=deficit_2021_2025" data-fmt="int">—</b> viviendas. El Censo de 2021 contó <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=empty_2021" data-fmt="int">—</b> viviendas vacías en España; el <b data-draw="num" data-source="reference_figures" data-field="value" data-where="id=empty_small_towns_pct" data-fmt="pct0">—</b> están en municipios de menos de 10.000 habitantes.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://ec.europa.eu/eurostat/databrowser/view/sts_cobp_a/default/table" target="_blank" rel="noopener">Eurostat, licencias de edificación</a> · <a href="https://www.bde.es/wbe/es/publicaciones/informes-memorias-anuales/informe-anual/" target="_blank" rel="noopener">Banco de España, Informe Anual 2025</a> (noticias: <a href="https://es.euronews.com/2026/06/18/el-banco-de-espana-senala-un-deficit-de-750000" target="_blank" rel="noopener">Euronews</a>, <a href="https://www.eldiario.es/economia/banco-espana-eleva-750-000-viviendas-faltan-anticipa-deficit-agravara-proximos-anos_1_13313634.html" target="_blank" rel="noopener">elDiario.es</a>) · <a href="https://ine.es/prensa/censo_2021_jun.pdf" target="_blank" rel="noopener">INE, Censo 2021</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Viviendas nuevas con licencia de obra cada año (miles)</h3>
+          <div class="hs-chart" id="chart-permits" data-draw="permits" data-source="eurostat_building_permits_spain"></div>
+          <p class="hs-cap">Eurostat.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <div class="hs-panel" id="donostia" role="tabpanel" aria-label="Donostia" hidden>
+    <div class="hs-panel-in">
+      <p class="hs-lede" data-read lang="es">Datos sobre la vivienda en Donostia y su comarca: alquiler, ingresos, viviendas y propietarios, vivienda protegida, desahucios, edad de la población, alojamiento turístico, cambios de uso de edificios y precio de compra. Debajo de cada introducción se citan sus fuentes. Si una cifra se conoció por una noticia, se enlazan la noticia y el documento original.</p>
+
+      <section class="hs-sec" id="dss-vivir">
+        <div class="hs-sec-tag"><i>1</i> · Indicadores principales</div>
+        <h2 class="hs-h2">Seis cifras sobre el acceso a la vivienda</h2>
+        <div class="hs-tiles hs-tiles-wide">
+          <div class="hs-tile">
+            <div class="hs-tile-k">Lo que cuesta un año de alquiler, comparado con el salario anual</div>
+            <div class="hs-tile-v" data-draw="num" data-source="dss_resumen" data-field="rent_vs_salary_last" data-row="0" data-fmt="pct0">—</div>
+            <div class="hs-tile-n">2024: un contrato nuevo en Donostia frente al salario bruto del trabajador mediano de Euskadi. En 2016 era el <span data-draw="num" data-source="dss_resumen" data-field="rent_vs_salary_first" data-row="0" data-fmt="pct0">—</span>.</div>
+          </div>
+          <div class="hs-tile">
+            <div class="hs-tile-k">Jóvenes de 18 a 34 años que viven fuera de casa de sus padres</div>
+            <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=emancipacion_tasa" data-fmt="pct1">—</div>
+            <div class="hs-tile-n">Euskadi, 2024. Son <span data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=emancipacion_caida" data-fmt="dec1">—</span> puntos menos que en 2015.</div>
+          </div>
+          <div class="hs-tile">
+            <div class="hs-tile-k">Contratos de alquiler nuevos firmados en un año</div>
+            <div class="hs-tile-v" data-draw="num" data-source="dss_resumen" data-field="contracts_change_pct" data-row="0" data-fmt="spct0">—</div>
+            <div class="hs-tile-n">Donostia: 2025 comparado con 2021.</div>
+          </div>
+          <div class="hs-tile">
+            <div class="hs-tile-k">Anuncios de alquiler de temporada por cada 100 de alquiler para vivir</div>
+            <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=temp_por_100" data-fmt="int">—</div>
+            <div class="hs-tile-n">Donostia, marzo a septiembre de 2026. Es la cifra más alta de las 53 capitales de provincia.</div>
+          </div>
+          <div class="hs-tile">
+            <div class="hs-tile-k">Años de ingresos de un hogar medio para pagar un piso de 70 m²</div>
+            <div class="hs-tile-v"><span data-draw="num" data-source="dss_resumen" data-field="buy_years_family" data-row="0" data-fmt="dec1">—</span> años</div>
+            <div class="hs-tile-n">Precio de venta de 2025 y renta disponible del hogar de 2024, sin gastar en nada más.</div>
+          </div>
+          <div class="hs-tile">
+            <div class="hs-tile-k">Personas u hogares esperando una vivienda protegida</div>
+            <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=etxebide_donostia" data-fmt="int">—</div>
+            <div class="hs-tile-n">Inscritos en Etxebide en Donostia, 1 de enero de 2026.</div>
+          </div>
+        </div>
+        <p class="hs-srcline">Fuentes: <a href="https://www.euskadi.eus/contenidos/documentacion/informe_emal_2025t4/es_def/Informe-EMAL-anual-2025_cas.pdf" target="_blank" rel="noopener">Gobierno Vasco, Estadística del Mercado de Alquiler (EMAL) 2025</a> · <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=28191" target="_blank" rel="noopener">INE, Encuesta de Estructura Salarial</a> · <a href="https://www.euskadi.eus/contenidos/informacion/ovj_emancipacion/es_def/adjuntos/Claves-emancipacion-en-Euskadi.pdf" target="_blank" rel="noopener">Observatorio Vasco de la Juventud</a> · <a href="https://www.dsca.gob.es/sites/default/files/consumo_masinfo/Informe4-El_alquiler_de_temporada.pdf" target="_blank" rel="noopener">Ministerio de Consumo y CSIC, informe sobre el alquiler de temporada</a> · <a href="https://www.euskadi.eus/contenidos/documentacion/sectorvivienda_ecvi_2025t4/es_def/Euskadi-25T4.pdf" target="_blank" rel="noopener">Gobierno Vasco, mercado inmobiliario 4T 2025</a> · <a href="https://www.donostia.eus/datosabiertos/catalogo/eustat_renta" target="_blank" rel="noopener">Eustat, renta</a> · <a href="https://www.euskadi.eus/gobierno-vasco/-/noticia/2026/etxebide-registra-104-280-demandantes-vivienda-euskadi-y-confirma-que-gran-desafio-sigue-estando-ampliar-oferta-alquiler-asequible/" target="_blank" rel="noopener">Etxebide</a>.</p>
+      </section>
+
+      <section class="hs-sec" id="dss-alquiler-tipo">
+        <div class="hs-sec-tag"><i>2</i> · Alquiler</div>
+        <h2 class="hs-h2">Cuánto cuesta alquilar y qué tipo de alquiler se ofrece</h2>
+        <p class="hs-p" data-read lang="es"><b>Lo que se paga.</b> A finales de 2025, un piso de alquiler en Donostia costaba de media <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=renta_media" data-fmt="int">—</b> € al mes y medía unos <b data-draw="num" data-source="dss_resumen" data-field="avg_size_m2" data-row="0" data-fmt="int">—</b> m² (unos <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=renta_m2_media" data-fmt="dec1">—</b> € por metro cuadrado). La mitad de los inquilinos pagaba menos de <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=renta_p50" data-fmt="int">—</b> € y la otra mitad, más.</p>
+        <p class="hs-p" data-read lang="es"><b>Lo que se pide.</b> Quien busca piso hoy encuentra precios más altos: en los anuncios de idealista (marzo a septiembre de 2026), el precio más habitual era de <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=precio_anuncio_residencial" data-fmt="int">—</b> € al mes para vivir todo el año y de <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=precio_anuncio_temporada" data-fmt="int">—</b> € para un alquiler de temporada.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.euskadi.eus/contenidos/documentacion/informe_emal_2025t4/es_def/Informe-EMAL-anual-2025_cas.pdf" target="_blank" rel="noopener">Gobierno Vasco, EMAL 2025</a> · <a href="https://www.dsca.gob.es/sites/default/files/consumo_masinfo/Informe4-El_alquiler_de_temporada.pdf" target="_blank" rel="noopener">Ministerio de Consumo y CSIC</a> (noticia: <a href="https://www.idealista.com/news/inmobiliario/vivienda/2026/11/09/923113-los-anuncios-por-habitacion-y-temporada-superaban-a-los-residenciales-antes-de-los" target="_blank" rel="noopener">idealista/news</a>) · <a href="https://www.idealista.com/news/inmobiliario/vivienda/2026/10/20/919563-la-oferta-de-alquiler-permanente-cae-un-10-en-un-ano-y-la-de-temporada-ya-supone-un" target="_blank" rel="noopener">idealista, oferta de alquiler 3T 2026</a> · <a href="https://www.dsca.gob.es/es/comunicacion/notas-prensa/anuncios-alquiler-temporada-habitaciones-superaban-larga-duracion-antes" target="_blank" rel="noopener">Ministerio de Consumo, nota de prensa</a> · <a href="https://insideairbnb.com/get-the-data/" target="_blank" rel="noopener">Inside Airbnb</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Lo que se paga y lo que se pide (€ al mes)</h3>
+          <div class="hs-chart" id="chart-dss-spread" data-draw="dss_spread" data-source="dss_referencia dss_alquiler_ciudad"></div>
+          <p class="hs-cap">«Se paga»: contratos registrados en el Gobierno Vasco. «Contratos en curso» es el valor del medio (mediana) a 31-12-2025; «contratos nuevos» es la media de los firmados en el último trimestre de 2025. «Se pide»: valor del medio de los anuncios de idealista de marzo a septiembre de 2026.</p>
+        </div>
+        <h3 class="hs-h3">Donostia y los pueblos de alrededor</h3>
+        <p class="hs-p" data-read lang="es">En 2025, un contrato nuevo costaba de media <b data-draw="num" data-source="dss_entorno" data-field="rent_2025" data-where="municipio=Donostia%20%2F%20San%20Sebasti%C3%A1n" data-fmt="int">—</b> € al mes en Donostia, <b data-draw="num" data-source="dss_entorno" data-field="rent_2025" data-where="municipio=Errenteria" data-fmt="int">—</b> € en Errenteria y <b data-draw="num" data-source="dss_entorno" data-field="rent_2025" data-where="municipio=Irun" data-fmt="int">—</b> € en Irun.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Alquiler de un contrato nuevo en 2016 y en 2025 (€ al mes)</h3>
+          <div class="hs-chart" id="chart-dss-entorno" data-draw="dss_entorno_chart" data-source="dss_entorno"></div>
+          <p class="hs-cap">Gobierno Vasco, EMAL 2025: Donostia y los municipios de su comarca (Donostialdea-Bajo Bidasoa). Pase el cursor para ver la subida de cada uno.</p>
+        </div>
+        <h3 class="hs-h3">Alquiler de temporada</h3>
+        <p class="hs-p" data-read lang="es">Es un contrato para estancias de meses, por ejemplo por estudios o trabajo. Durante el periodo estudiado por el Ministerio de Consumo (marzo a septiembre de 2026) no tenía límite de precio ni duración mínima obligatoria. En el tercer trimestre de 2026 era el <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=temp_cuota_idealista" data-fmt="pct0">—</b> de los anuncios de alquiler de idealista en Donostia. En un año, los anuncios de alquiler para vivir todo el año bajaron un <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=permanente_caida_idealista" data-fmt="apct1">—</b>.</p>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Contratos de alquiler nuevos firmados cada año en Donostia</h3>
+            <div class="hs-chart" id="chart-dss-contracts" data-draw="dss_contracts" data-source="dss_contratos_nuevos"></div>
+            <p class="hs-cap">Gobierno Vasco, EMAL 2025: contratos de alquiler libre registrados (con fianza depositada).</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Contratos de temporada registrados en Gipuzkoa</h3>
+            <div class="hs-chart" id="chart-dss-temporada" data-draw="dss_temporada" data-source="dss_temporada_gip"></div>
+            <p class="hs-cap">Gobierno Vasco, EMAL 2021 a 2025, contratos en curso a 31 de diciembre. El informe no da esta cifra solo para Donostia.</p>
+          </div>
+        </div>
+        <h3 class="hs-h3">Habitaciones y estancias cortas</h3>
+        <p class="hs-p" data-read lang="es">En las capitales de provincia, el <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=habitaciones_espana" data-fmt="pct1">—</b> de los anuncios de alquiler eran habitaciones (marzo a septiembre de 2026). No hay un dato publicado solo para Donostia. En Airbnb, en Donostia, el <b data-draw="num" data-source="dss_resumen" data-field="airbnb_room_pct" data-row="0" data-fmt="pct0">—</b> de los anuncios son habitaciones, el <b data-draw="num" data-source="dss_resumen" data-field="airbnb_midterm_pct" data-row="0" data-fmt="pct1">—</b> exige quedarse al menos un mes y el <b data-draw="num" data-source="dss_resumen" data-field="airbnb_multi5_pct" data-row="0" data-fmt="pct0">—</b> son de anfitriones con 5 anuncios o más.</p>
+      </section>
+
+      <section class="hs-sec" id="dss-ingresos">
+        <div class="hs-sec-tag"><i>3</i> · Ingresos</div>
+        <h2 class="hs-h2">Salarios, renta y alquiler desde 2016</h2>
+        <p class="hs-p" data-read lang="es">Entre 2016 y 2024 el alquiler de un contrato nuevo en Donostia subió un <b data-draw="num" data-source="dss_resumen" data-field="rent_growth_pct" data-row="0" data-fmt="pct0">—</b>. En Euskadi, el salario bruto medio subió un <b data-draw="num" data-source="dss_resumen" data-field="salary_mean_growth_pct" data-row="0" data-fmt="pct0">—</b>, y el del trabajador mediano (el que está justo en el medio, con la mitad ganando más y la mitad menos), un <b data-draw="num" data-source="dss_resumen" data-field="salary_growth_pct" data-row="0" data-fmt="pct0">—</b>. La renta disponible por persona en Donostia (lo que se ingresa después de impuestos, contando sueldos, pensiones y rentas) subió un <b data-draw="num" data-source="dss_resumen" data-field="income_growth_pct" data-row="0" data-fmt="pct0">—</b>. Para una persona de 18 a 39 años con la renta media de su edad, un año de alquiler de un contrato nuevo equivale al <b data-draw="num" data-source="dss_resumen" data-field="rent_vs_young_last" data-row="0" data-fmt="pct0">—</b> de lo que ingresa.</p>
+        <p class="hs-p" data-read lang="es">En euros, la distancia entre sueldos ha crecido. Entre 2016 y 2024 el sueldo anual del 10 % mejor pagado subió <b data-draw="num" data-source="dss_salario_tramos" data-field="growth_eur" data-where="tramo=p90" data-fmt="int">—</b> €, y el del 10 % peor pagado, <b data-draw="num" data-source="dss_salario_tramos" data-field="growth_eur" data-where="tramo=p10" data-fmt="int">—</b> €. La diferencia entre ambos pasó de <b data-draw="num" data-source="dss_brechas" data-field="sal_gap_2016" data-row="0" data-fmt="int">—</b> € a <b data-draw="num" data-source="dss_brechas" data-field="sal_gap_2024" data-row="0" data-fmt="int">—</b> € al año. En porcentaje subieron más los sueldos bajos (<b data-draw="num" data-source="dss_salario_tramos" data-field="growth_pct" data-where="tramo=p10" data-fmt="spct0">—</b> frente a <b data-draw="num" data-source="dss_salario_tramos" data-field="growth_pct" data-where="tramo=p90" data-fmt="spct0">—</b>), porque partían de mucho menos. Entre barrios de Donostia, la renta por persona de <b data-draw="num" data-source="dss_brechas" data-field="renta_top" data-row="0" data-fmt="text">—</b> (el barrio con más renta) y la de <b data-draw="num" data-source="dss_brechas" data-field="renta_bottom" data-row="0" data-fmt="text">—</b> (el que menos) se diferenciaban en <b data-draw="num" data-source="dss_brechas" data-field="renta_gap_2016" data-row="0" data-fmt="int">—</b> € en 2016 y en <b data-draw="num" data-source="dss_brechas" data-field="renta_gap_2024" data-row="0" data-fmt="int">—</b> € en 2024.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.euskadi.eus/contenidos/documentacion/informe_emal_2025t4/es_def/Informe-EMAL-anual-2025_cas.pdf" target="_blank" rel="noopener">Gobierno Vasco, EMAL 2025</a> · <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=28191" target="_blank" rel="noopener">INE, Encuesta Anual de Estructura Salarial</a> · <a href="https://www.donostia.eus/datosabiertos/catalogo/eustat_renta" target="_blank" rel="noopener">Eustat, renta personal y familiar (datos abiertos del Ayuntamiento)</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Cuánto ha subido cada cosa desde 2016 (2016 = 100)</h3>
+          <div class="hs-chart" id="chart-dss-index" data-draw="dss_index" data-source="dss_indices"></div>
+          <p class="hs-cap">Todas las líneas empiezan en 100 en 2016; un valor de 138 significa que ha subido un 38 %. 2024 es el último año disponible en todas las series.</p>
+        </div>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Cuántos euros al año subió cada tramo de sueldo, 2016-2024</h3>
+            <div class="hs-chart" id="chart-dss-tramos" data-draw="dss_tramos" data-source="dss_salario_tramos"></div>
+            <p class="hs-cap">Euskadi. «10 % peor pagado»: el sueldo por debajo del cual está el 10 % de los asalariados. Pase el cursor para ver los sueldos de cada año.</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Renta por persona en cada barrio, 2016 y 2024 (€ al año)</h3>
+            <div class="hs-chart" id="chart-dss-rentabarrio" data-draw="dss_renta_barrios" data-source="dss_renta_barrio"></div>
+            <p class="hs-cap">Renta disponible media por persona adulta. Pase el cursor para ver la subida en euros.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-parque">
+        <div class="hs-sec-tag"><i>4</i> · Viviendas y propietarios</div>
+        <h2 class="hs-h2">Cuántas viviendas hay, cómo se usan y quién tiene muchas</h2>
+        <p class="hs-p" data-read lang="es">En 2022 había <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=parque_total" data-fmt="int">—</b> viviendas en Donostia, con una antigüedad media de <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=antiguedad_media" data-fmt="dec1">—</b> años. En <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=parque_principales" data-fmt="int">—</b> vivía alguien empadronado; en el resto, el <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=parque_no_principales_pct" data-fmt="pct1">—</b>, no. Según una encuesta del Gobierno Vasco de 2023, <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=temporada_euv" data-fmt="int">—</b> son segundas residencias o de uso ocasional y <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=deshabitadas" data-fmt="int">—</b> están vacías (de ellas, <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=deshabitadas_gestionables" data-fmt="int">—</b> podrían volver a usarse). El <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=alquiler_pct_principales" data-fmt="pct0">—</b> de los hogares vive de alquiler.</p>
+        <p class="hs-srcline">Fuente: <a href="https://www.euskadi.eus/contenidos/informacion/_zte_municipios/es_def/adjuntos/Donostia_es.pdf" target="_blank" rel="noopener">Ayuntamiento de Donostia, memoria para la declaración de zona tensionada (enero de 2025)</a>, con datos de la Estadística Municipal de Viviendas y de la Encuesta sobre el Uso de la Vivienda del Gobierno Vasco.</p>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Viviendas donde no hay nadie empadronado</h3>
+            <div class="hs-chart" id="chart-dss-noprinc" data-draw="dss_no_principales" data-source="dss_no_principales"></div>
+            <p class="hs-cap">Incluye segundas residencias, viviendas vacías y viviendas usadas para actividades económicas.</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Propietarios con 5 viviendas o más</h3>
+            <div class="hs-tablewrap">
+              <table class="hs-table" id="dss-gt-table">
+                <thead><tr><th>Tipo de propietario</th><th>Propietarios</th><th>Viviendas</th></tr></thead>
+                <tbody>
+                  <tr><td>Personas</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_fisicas" data-fmt="int">—</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_fisicas_viv" data-fmt="int">—</td></tr>
+                  <tr><td>Empresas y otras entidades privadas</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_juridicas" data-fmt="int">—</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_juridicas_viv" data-fmt="int">—</td></tr>
+                  <tr class="hs-tr-total"><td>Total</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_propietarios" data-fmt="int">—</td><td data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_viviendas" data-fmt="int">—</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p class="hs-cap">Estimación del Ayuntamiento. Son el <span data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_pct" data-fmt="pct1">—</span> de las viviendas de la ciudad. No incluye a las 8 entidades públicas, que tienen <span data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_publicas_viv" data-fmt="int">—</span> viviendas de alquiler protegido. Las 4 empresas privadas con más viviendas (Benta Berri, Livensa, Inmobiliaria Vascongada y Fundación Zorroaga) suman <span data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gt_4empresas_viv" data-fmt="int">—</span>.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-protegida">
+        <div class="hs-sec-tag"><i>5</i> · Vivienda protegida y ayudas</div>
+        <h2 class="hs-h2">Alquiler protegido, lista de espera y ayudas</h2>
+        <p class="hs-p" data-read lang="es">En Donostia hay <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=protegido_alquiler" data-fmt="int">—</b> viviendas y alojamientos de alquiler protegido (con precio limitado por ley): <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=protegido_etxegintza" data-fmt="int">—</b> son de la sociedad municipal Donostiako Etxegintza, <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=protegido_gv" data-fmt="int">—</b> del Gobierno Vasco y Alokabide, y <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=protegido_bentaberri" data-fmt="int">—</b> de la empresa privada Benta Berri. <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=etxebide_donostia" data-fmt="int">—</b> personas u hogares de Donostia están apuntados en Etxebide esperando una. El programa Bizigune, que alquila a precio protegido viviendas que estaban vacías, gestiona <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=bizigune_viv" data-fmt="int">—</b> en la ciudad. En julio de 2025, <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=gaztelagun_actuales" data-fmt="int">—</b> jóvenes de Donostia cobraban la ayuda al alquiler Gaztelagun.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.euskadi.eus/contenidos/informacion/_zte_municipios/es_def/adjuntos/Donostia_es.pdf" target="_blank" rel="noopener">Ayuntamiento de Donostia, memoria de la zona tensionada</a> · <a href="https://www.euskadi.eus/gobierno-vasco/-/noticia/2026/etxebide-registra-104-280-demandantes-vivienda-euskadi-y-confirma-que-gran-desafio-sigue-estando-ampliar-oferta-alquiler-asequible/" target="_blank" rel="noopener">Gobierno Vasco, Etxebide (enero de 2026)</a> · <a href="https://www.euskadi.eus/gobierno-vasco/-/noticia/2025/el-gobierno-vasco-reforma-ayuda-gaztelagun-acomodarse-al-alza-precios-del-alquiler-y-amplia-personas-beneficiarias-zonas-tensionadas/" target="_blank" rel="noopener">Gobierno Vasco, Gaztelagun (julio de 2025)</a> · <a href="https://www.euskadi.eus/web01-a2kulond/es/contenidos/estadistica/udalmap_indicador_73/es_def/index.shtml" target="_blank" rel="noopener">Gobierno Vasco, Udalmap</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Viviendas protegidas terminadas en Donostia en los últimos cinco años, por cada 1.000 habitantes</h3>
+          <div class="hs-chart" id="chart-dss-vpo" data-draw="dss_vpo" data-source="dss_vpo_udalmap"></div>
+          <p class="hs-cap">Cada barra suma las viviendas protegidas terminadas en los cinco años anteriores. Un valor de 2 equivale a unas 380 viviendas para los 190.000 habitantes de la ciudad.</p>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-desahucios">
+        <div class="hs-sec-tag"><i>6</i> · Desahucios</div>
+        <h2 class="hs-h2">Desahucios ejecutados en el partido judicial de Donostia</h2>
+        <p class="hs-p" data-read lang="es">En 2025 se ejecutaron <b data-draw="num" data-source="dss_desahucios" data-field="total" data-where="year=2025" data-fmt="int">—</b> desahucios en el partido judicial de Donostia (la ciudad y varios municipios cercanos): <b data-draw="num" data-source="dss_desahucios" data-field="impago_alquiler" data-where="year=2025" data-fmt="int">—</b> por no pagar el alquiler y <b data-draw="num" data-source="dss_desahucios" data-field="ejecucion_hipotecaria" data-where="year=2025" data-fmt="int">—</b> por no pagar la hipoteca. En 2013 fueron <b data-draw="num" data-source="dss_desahucios" data-field="total" data-where="year=2013" data-fmt="int">—</b>, <b data-draw="num" data-source="dss_desahucios" data-field="impago_alquiler" data-where="year=2013" data-fmt="int">—</b> de ellos por el alquiler.</p>
+        <p class="hs-srcline">Fuente: <a href="https://www.poderjudicial.es/cgpj/es/Temas/Estadistica-Judicial/Estudios-e-Informes/Efecto-de-la-Crisis-en-los-organos-judiciales/" target="_blank" rel="noopener">Consejo General del Poder Judicial, lanzamientos practicados por partido judicial 2013-2025</a>.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Desahucios ejecutados cada año</h3>
+          <div class="hs-chart" id="chart-dss-desahucios" data-draw="dss_desahucios_chart" data-source="dss_desahucios"></div>
+          <p class="hs-cap">Pase el cursor para ver cuántos fueron por alquiler, por hipoteca y por otros motivos.</p>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-poblacion">
+        <div class="hs-sec-tag"><i>7</i> · Población por edad</div>
+        <h2 class="hs-h2">Menos jóvenes y más personas mayores</h2>
+        <p class="hs-p" data-read lang="es">Mirar la edad por barrio sirve para ver dónde vive, o deja de vivir, la gente de 20 a 39 años: la edad en la que se suele dejar la casa familiar y buscar vivienda propia (en Euskadi, de media, a los <b data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=emancipacion_edad" data-fmt="dec1">—</b> años). En 2000, las personas de 20 a 39 años eran el <b data-draw="num" data-source="dss_padron_barrio" data-field="pct_20_39" data-where="year=2000&amp;code=0" data-fmt="pct1">—</b> de la población de Donostia; en 2025, el <b data-draw="num" data-source="dss_padron_barrio" data-field="pct_20_39" data-where="year=2025&amp;code=0" data-fmt="pct1">—</b>. Las de 65 años o más pasaron del <b data-draw="num" data-source="dss_padron_barrio" data-field="pct_65" data-where="year=2000&amp;code=0" data-fmt="pct1">—</b> al <b data-draw="num" data-source="dss_padron_barrio" data-field="pct_65" data-where="year=2025&amp;code=0" data-fmt="pct1">—</b>. Gros pasó de <b data-draw="num" data-source="dss_padron_barrio" data-field="total" data-where="year=2010&amp;code=9" data-fmt="int">—</b> a <b data-draw="num" data-source="dss_padron_barrio" data-field="total" data-where="year=2025&amp;code=9" data-fmt="int">—</b> habitantes entre 2010 y 2025.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.donostia.eus/datosabiertos/catalogo/demografia-piramideedad" target="_blank" rel="noopener">Ayuntamiento de Donostia, padrón por edad y barrio</a> · <a href="https://www.euskadi.eus/contenidos/informacion/ovj_emancipacion/es_def/adjuntos/Claves-emancipacion-en-Euskadi.pdf" target="_blank" rel="noopener">Observatorio Vasco de la Juventud</a>.</p>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Peso de cada grupo de edad en Donostia</h3>
+            <div class="hs-chart" id="chart-dss-edad" data-draw="dss_edad" data-source="dss_padron_barrio"></div>
+            <p class="hs-cap">Porcentaje sobre el total de empadronados.</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Personas de 20 a 39 años en cada barrio, 2010 y 2025 (%)</h3>
+            <div class="hs-chart" id="chart-dss-edadbarrio" data-draw="dss_edad_barrios" data-source="dss_padron_barrio"></div>
+            <p class="hs-cap">Porcentaje sobre la población de cada barrio. Barrios con más de 1.000 habitantes.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-hoteles">
+        <div class="hs-sec-tag"><i>8</i> · Alojamiento turístico</div>
+        <h2 class="hs-h2">Plazas hoteleras y pisos turísticos</h2>
+        <p class="hs-p" data-read lang="es">Entre <b data-draw="num" data-source="dss_resumen" data-field="beds_first_year" data-row="0" data-fmt="text">—</b> y <b data-draw="num" data-source="dss_resumen" data-field="beds_last_year" data-row="0" data-fmt="text">—</b>, las camas de hotel pasaron de <b data-draw="num" data-source="dss_resumen" data-field="beds_first" data-row="0" data-fmt="int">—</b> a <b data-draw="num" data-source="dss_resumen" data-field="beds_last" data-row="0" data-fmt="int">—</b> y las noches de hotel vendidas se multiplicaron por <b data-draw="num" data-source="dss_resumen" data-field="stays_ratio" data-row="0" data-fmt="dec1">—</b>. La población creció un <b data-draw="num" data-source="dss_resumen" data-field="pop_growth_pct" data-row="0" data-fmt="pct1">—</b>. Hay <b data-draw="num" data-source="dss_resumen" data-field="vut_flats" data-row="0" data-fmt="int">—</b> pisos y <b data-draw="num" data-source="dss_resumen" data-field="vut_rooms" data-row="0" data-fmt="int">—</b> habitaciones registrados para uso turístico; el <b data-draw="num" data-source="dss_resumen" data-field="vut_pre2020_pct" data-row="0" data-fmt="pct0">—</b> se registraron entre 2016 y 2019. La mitad de esos pisos mide menos de <b data-draw="num" data-source="dss_resumen" data-field="vut_median_m2" data-row="0" data-fmt="int">—</b> m². En Airbnb hay <b data-draw="num" data-source="dss_resumen" data-field="airbnb_total" data-row="0" data-fmt="int">—</b> anuncios activos en Donostia.</p>
+        <p class="hs-srcline">Fuentes: <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=2076" target="_blank" rel="noopener">INE, Encuesta de Ocupación Hotelera</a> · <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=2873" target="_blank" rel="noopener">INE, padrón</a> · <a href="https://opendata.euskadi.eus/catalogo/-/viviendas-y-habitaciones-de-vivienda-particular-para-uso-turistico-en-euskadi/" target="_blank" rel="noopener">Gobierno Vasco, registro turístico (REATE)</a> · <a href="https://insideairbnb.com/get-the-data/" target="_blank" rel="noopener">Inside Airbnb</a>.</p>
+        <div class="hs-grid2">
+          <div class="hs-fig">
+            <h3 class="hs-h3">Camas en hoteles (media de cada año)</h3>
+            <div class="hs-chart" id="chart-dss-beds" data-draw="dss_beds" data-source="dss_hoteles_ine"></div>
+            <p class="hs-cap">INE.</p>
+          </div>
+          <div class="hs-fig">
+            <h3 class="hs-h3">Pisos y habitaciones turísticos registrados cada año</h3>
+            <div class="hs-chart" id="chart-dss-vut" data-draw="dss_vut_years" data-source="dss_vut_registro"></div>
+            <p class="hs-cap">Solo los que siguen dados de alta hoy.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="dss-cambios">
+        <div class="hs-sec-tag"><i>9</i> · Cambios de uso</div>
+        <h2 class="hs-h2">Edificios y suelo público convertidos en hoteles, residencias de lujo o sedes privadas</h2>
+        <p class="hs-p" data-read lang="es">Casos documentados. Cada uno enlaza la noticia y, cuando existe, el documento original. No es una lista completa.</p>
+        <ol class="hs-cases" id="dss-cases-list" data-draw="dss_cases" data-source="dss_cambios_uso"></ol>
+        <h3 class="hs-h3">Medidas del Ayuntamiento sobre alojamiento turístico</h3>
+        <ol class="hs-cases hs-cases-plain" id="dss-policy-list" data-draw="dss_policy" data-source="dss_politica"></ol>
+      </section>
+
+      <section class="hs-sec" id="dss-venta">
+        <div class="hs-sec-tag"><i>10</i> · Compraventa</div>
+        <h2 class="hs-h2">Precio de compra por metro cuadrado</h2>
+        <p class="hs-p" data-read lang="es">El metro cuadrado de las viviendas vendidas en Donostia costaba de media <b data-draw="num" data-source="dss_compraventa_ciudad" data-field="price_eur_m2" data-where="period=4T%202023" data-fmt="int">—</b> € a finales de 2023 y <b data-draw="num" data-source="dss_compraventa_ciudad" data-field="price_eur_m2" data-where="period=4T%202025" data-fmt="int">—</b> € a finales de 2025. En Loiola pasó de <b data-draw="num" data-source="dss_compraventa_barrio" data-field="price_eur_m2" data-where="code=13&amp;period=4T%202023" data-fmt="int">—</b> a <b data-draw="num" data-source="dss_compraventa_barrio" data-field="price_eur_m2" data-where="code=13&amp;period=4T%202025" data-fmt="int">—</b> €.</p>
+        <p class="hs-srcline">Fuente: <a href="https://www.euskadi.eus/contenidos/documentacion/sectorvivienda_ecvi_2025t4/es_def/Euskadi-25T4.pdf" target="_blank" rel="noopener">Gobierno Vasco, informes de mercado inmobiliario</a>, con datos del Colegio de Registradores.</p>
+        <div class="hs-fig">
+          <h3 class="hs-h3">Precio de compra por metro cuadrado, por barrio (€)</h3>
+          <div class="hs-chart" id="chart-dss-sale" data-draw="dss_sale_barrios" data-source="dss_compraventa_barrio"></div>
+          <p class="hs-cap">Media de los 12 meses anteriores. Solo barrios con al menos 30 ventas.</p>
+        </div>
+      </section>
+
+      <details class="hs-foot-in" id="dss-faltan">
+        <summary>Datos que no están publicados para Donostia</summary>
+        <ul class="hs-list">
+          <li>Viviendas libres (no protegidas) terminadas cada año en la ciudad.</li>
+          <li>De dónde vienen los compradores (de la ciudad, del resto de España, del extranjero): solo hay datos por provincia.</li>
+          <li>Un registro público y actualizado de grandes propietarios: la cifra de esta página es una estimación del Ayuntamiento de 2025.</li>
+          <li>Precio y número de habitaciones en alquiler.</li>
+          <li>El Censo de 2021 por municipio: las cifras de viviendas vacías y de temporada de esta página son de la encuesta del Gobierno Vasco de 2023.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <div class="hs-panel" id="mapa" role="tabpanel" aria-label="Mapa de Donostia" hidden>
+    <div class="hs-panel-in">
+      <p class="hs-lede" data-read lang="es">Elige un dato en «Qué quieres ver» y mueve el año para ver cómo ha cambiado cada barrio. En las capas de precios, el filtro deja en color solo los barrios por debajo de la cantidad que elijas. El botón «Ver evolución» pasa los años uno a uno. Debajo del título de cada capa se explica qué muestra y de dónde salen los datos.</p>
+      <div class="mp" id="dss-map" data-draw="dss_map" data-source="dss_barrios_geo dss_alquiler_barrio dss_alquiler_nuevos_barrio dss_renta_barrio dss_padron_barrio dss_compraventa_barrio dss_vut_registro dss_airbnb dss_cambios_uso"></div>
+      <details class="hs-foot-in">
+        <summary>De dónde sale cada capa y qué límites tiene</summary>
+        <ul class="hs-list">
+          <li><b>Alquiler</b>: medias por barrio del Gobierno Vasco (estadística EMAL, a partir de las fianzas que se depositan al firmar). No hay datos por piso ni por habitación.</li>
+          <li><b>Esfuerzo</b>: cuánto supone un año de alquiler de un contrato nuevo frente a la renta disponible media por persona del barrio (Eustat). Un 60 % quiere decir que una persona con la renta media del barrio gastaría en alquiler el 60 % de lo que ingresa.</li>
+          <li><b>Renta</b>: renta disponible por persona adulta (lo que queda tras impuestos), de Eustat, publicada por el Ayuntamiento.</li>
+          <li><b>Comprar</b>: precio de las viviendas vendidas, medias de 12 meses de los Registradores; solo barrios con al menos 30 ventas.</li>
+          <li><b>Pisos turísticos</b>: los que siguen dados de alta en el registro vasco, situados con el callejero municipal.</li>
+          <li><b>Airbnb</b>: anuncios activos en septiembre de 2026 (Inside Airbnb), colocados por el año de su primera reseña. Airbnb desplaza la ubicación hasta unos 150 metros. Los que cerraron antes no aparecen.</li>
+          <li><b>Población por edad</b>: padrón municipal por barrio, 2000 a 2025 (datos abiertos del Ayuntamiento).</li>
+          <li><b>Cambios de uso</b>: solo los casos con dirección conocida.</li>
+        </ul>
+      </details>
+    </div>
+  </div>
+
+  <div class="hs-panel" id="fuentes" role="tabpanel" aria-label="Fuentes útiles" hidden>
+    <div class="hs-panel-in">
+      <p class="hs-lede" data-read lang="es">Dónde consultar los datos para seguir este estudio, ordenado por tipo de fuente. Las estadísticas oficiales y los registros son la fuente original; los medios sirven para seguir la actualidad, y conviene comprobar en la fuente original las cifras que publican.</p>
+
+      <section class="hs-sec" id="f-estado">
+        <h2 class="hs-h2">Fuentes oficiales del Estado y de Europa</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://www.ine.es" target="_blank" rel="noopener"><span class="hs-src-name">INE · Instituto Nacional de Estadística</span><span class="hs-src-desc">Precios de vivienda, alquiler, compraventas, viviendas turísticas, salarios, padrón y censos. Tiene API pública.</span></a>
+          <a class="hs-src" href="https://www.bde.es" target="_blank" rel="noopener"><span class="hs-src-name">Banco de España</span><span class="hs-src-desc">Informe Anual (déficit de viviendas), indicadores del mercado de la vivienda y esfuerzo de compra.</span></a>
+          <a class="hs-src" href="https://www.mivau.gob.es" target="_blank" rel="noopener"><span class="hs-src-name">Ministerio de Vivienda y Agenda Urbana</span><span class="hs-src-desc">Valor tasado de la vivienda por municipio, viviendas iniciadas y terminadas, índice de referencia del alquiler.</span></a>
+          <a class="hs-src" href="https://www.dsca.gob.es/sites/default/files/consumo_masinfo/Informe4-El_alquiler_de_temporada.pdf" target="_blank" rel="noopener"><span class="hs-src-name">Ministerio de Derechos Sociales, Consumo y Agenda 2030</span><span class="hs-src-desc">Informes con el CSIC sobre alquiler de temporada y por habitaciones en las capitales de provincia.</span></a>
+          <a class="hs-src" href="https://www.poderjudicial.es/cgpj/es/Temas/Estadistica-Judicial/Estudios-e-Informes/Efecto-de-la-Crisis-en-los-organos-judiciales/" target="_blank" rel="noopener"><span class="hs-src-name">Consejo General del Poder Judicial</span><span class="hs-src-desc">Desahucios ejecutados por partido judicial desde 2013, por impago de alquiler, de hipoteca y otros.</span></a>
+          <a class="hs-src" href="https://www.boe.es" target="_blank" rel="noopener"><span class="hs-src-name">BOE · Boletín Oficial del Estado</span><span class="hs-src-desc">Texto de las leyes estatales, como la Ley 12/2023 por el derecho a la vivienda.</span></a>
+          <a class="hs-src" href="https://ec.europa.eu/eurostat" target="_blank" rel="noopener"><span class="hs-src-name">Eurostat</span><span class="hs-src-desc">Comparaciones europeas: gasto en vivienda, propiedad y alquiler, edad de emancipación y licencias de obra.</span></a>
+          <a class="hs-src" href="https://sdmx.oecd.org/public/rest/data/OECD.ECO.MPD,DSD_AN_HOUSE_PRICES@DF_HOUSE_PRICES,1.0/ESP.A..?format=csvfilewithlabels" target="_blank" rel="noopener"><span class="hs-src-name">OCDE</span><span class="hs-src-desc">Precio de la vivienda frente a ingresos y alquileres, comparable entre países.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-euskadi">
+        <h2 class="hs-h2">Fuentes oficiales de Euskadi</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://www.eustat.eus" target="_blank" rel="noopener"><span class="hs-src-name">Eustat · Instituto Vasco de Estadística</span><span class="hs-src-desc">Renta personal y familiar por municipio y barrio, población y vivienda.</span></a>
+          <a class="hs-src" href="https://www.euskadi.eus/contenidos/documentacion/informe_emal_2025t4/es_def/Informe-EMAL-anual-2025_cas.pdf" target="_blank" rel="noopener"><span class="hs-src-name">Gobierno Vasco · Estadística del Mercado de Alquiler (EMAL)</span><span class="hs-src-desc">Alquiler por municipio y por barrio de Donostia, a partir de las fianzas depositadas.</span></a>
+          <a class="hs-src" href="https://www.euskadi.eus/contenidos/documentacion/sectorvivienda_ecvi_2025t4/es_def/Euskadi-25T4.pdf" target="_blank" rel="noopener"><span class="hs-src-name">Gobierno Vasco · Mercado inmobiliario</span><span class="hs-src-desc">Informes trimestrales con precios de compraventa por municipio y barrio (datos de Registradores).</span></a>
+          <a class="hs-src" href="https://www.etxebide.euskadi.eus" target="_blank" rel="noopener"><span class="hs-src-name">Etxebide · Servicio Vasco de Vivienda</span><span class="hs-src-desc">Demanda de vivienda protegida y ayudas (Gaztelagun, Bizigune).</span></a>
+          <a class="hs-src" href="https://opendata.euskadi.eus/catalogo/-/viviendas-y-habitaciones-de-vivienda-particular-para-uso-turistico-en-euskadi/" target="_blank" rel="noopener"><span class="hs-src-name">Open Data Euskadi</span><span class="hs-src-desc">Registro de viviendas y habitaciones de uso turístico (REATE) y de alojamientos.</span></a>
+          <a class="hs-src" href="https://www.euskadi.eus/contenidos/informacion/ovj_emancipacion/es_def/adjuntos/Claves-emancipacion-en-Euskadi.pdf" target="_blank" rel="noopener"><span class="hs-src-name">Observatorio Vasco de la Juventud</span><span class="hs-src-desc">Emancipación juvenil y coste de acceso a la vivienda para la gente joven.</span></a>
+          <a class="hs-src" href="https://www.euskadi.eus/web01-a2kulond/es/contenidos/estadistica/udalmap_indicador_73/es_def/index.shtml" target="_blank" rel="noopener"><span class="hs-src-name">Udalmap</span><span class="hs-src-desc">Indicadores municipales del Gobierno Vasco, entre ellos la vivienda protegida terminada.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-donostia">
+        <h2 class="hs-h2">Ayuntamiento de Donostia</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://www.donostia.eus/datosabiertos/catalogo" target="_blank" rel="noopener"><span class="hs-src-name">Datos abiertos de Donostia</span><span class="hs-src-desc">Mapa de barrios, callejero, padrón por edad y barrio, renta por barrio y censo municipal de viviendas turísticas.</span></a>
+          <a class="hs-src" href="https://www.euskadi.eus/contenidos/informacion/_zte_municipios/es_def/adjuntos/Donostia_es.pdf" target="_blank" rel="noopener"><span class="hs-src-name">Memoria de la zona tensionada (enero de 2025)</span><span class="hs-src-desc">Diagnóstico municipal: parque de viviendas, viviendas vacías, grandes propietarios y vivienda protegida.</span></a>
+          <a class="hs-src" href="https://www.donostia.eus/secretaria/AsuntosPleno.nsf/fwHistorico?ReadForm=&amp;id=C671670&amp;idioma=cas" target="_blank" rel="noopener"><span class="hs-src-name">Registro de plenos municipales</span><span class="hs-src-desc">Acuerdos del pleno, como la modificación del Plan General sobre alojamientos turísticos.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-registros">
+        <h2 class="hs-h2">Registros y colegios profesionales</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://www.registradores.org/actualidad/portal-estadistico-registral/estadisticas-de-propiedad" target="_blank" rel="noopener"><span class="hs-src-name">Colegio de Registradores</span><span class="hs-src-desc">Compraventas, precio por m² y compras por extranjeros por provincia.</span></a>
+          <a class="hs-src" href="https://www.notariado.org" target="_blank" rel="noopener"><span class="hs-src-name">Consejo General del Notariado</span><span class="hs-src-desc">Compraventas y precios firmados ante notario, con detalle por municipio.</span></a>
+          <a class="hs-src" href="https://www.consejocoapis.org" target="_blank" rel="noopener"><span class="hs-src-name">COAPI · Agentes de la Propiedad Inmobiliaria</span><span class="hs-src-desc">El colegio de Gipuzkoa publica informes trimestrales con precios por barrio de Donostia.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-portales">
+        <h2 class="hs-h2">Portales inmobiliarios y plataformas</h2>
+        <p class="hs-p" data-read lang="es">Recogen precios de anuncios, no de contratos firmados, y cada portal tiene su propio método.</p>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://www.idealista.com/sala-de-prensa/informes-precio-vivienda/" target="_blank" rel="noopener"><span class="hs-src-name">idealista · informes de precios</span><span class="hs-src-desc">Precio de oferta en venta y alquiler por ciudad y barrio, y estudios sobre alquiler de temporada.</span></a>
+          <a class="hs-src" href="https://www.fotocasa.es/indice/" target="_blank" rel="noopener"><span class="hs-src-name">Fotocasa · índice inmobiliario</span><span class="hs-src-desc">Precio de oferta en venta y alquiler por municipio, con series mensuales.</span></a>
+          <a class="hs-src" href="https://insideairbnb.com" target="_blank" rel="noopener"><span class="hs-src-name">Inside Airbnb</span><span class="hs-src-desc">Anuncios de Airbnb (ubicación, tipo, precio, anfitriones) descargables por ciudad o región, incluida Euskadi.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-estudios">
+        <h2 class="hs-h2">Centros de estudio</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://fedea.net" target="_blank" rel="noopener"><span class="hs-src-name">Fedea</span><span class="hs-src-desc">Estudios sobre la Ley de Vivienda y el efecto de los topes al alquiler.</span></a>
+          <a class="hs-src" href="https://www.funcas.es" target="_blank" rel="noopener"><span class="hs-src-name">Funcas</span><span class="hs-src-desc">Análisis sobre asequibilidad y vivienda social en España y Europa.</span></a>
+          <a class="hs-src" href="https://www.caixabankresearch.com/es" target="_blank" rel="noopener"><span class="hs-src-name">CaixaBank Research</span><span class="hs-src-desc">Análisis del mercado inmobiliario y estimaciones del déficit de vivienda.</span></a>
+          <a class="hs-src" href="https://www.housingeurope.eu" target="_blank" rel="noopener"><span class="hs-src-name">Housing Europe</span><span class="hs-src-desc">Federación europea de vivienda pública y cooperativa; informe anual sobre la vivienda en la UE por país.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-prensa">
+        <h2 class="hs-h2">Prensa</h2>
+        <p class="hs-p" data-read lang="es">Medios generalistas, vascos y locales con información frecuente sobre vivienda. Cada uno tiene su línea editorial: para usar una cifra, conviene ir a la fuente original que citan.</p>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://elpais.com/noticias/vivienda/" target="_blank" rel="noopener"><span class="hs-src-type">Estatal</span><span class="hs-src-name">El País · Vivienda</span><span class="hs-src-desc">Información general sobre vivienda en España.</span></a>
+          <a class="hs-src" href="https://www.eldiario.es/temas/vivienda/" target="_blank" rel="noopener"><span class="hs-src-type">Estatal</span><span class="hs-src-name">elDiario.es · Vivienda</span><span class="hs-src-desc">Vivienda en España, con edición propia para Euskadi.</span></a>
+          <a class="hs-src" href="https://www.publico.es/economia/vivienda" target="_blank" rel="noopener"><span class="hs-src-type">Estatal</span><span class="hs-src-name">Público · Vivienda</span><span class="hs-src-desc">Información sobre vivienda y política de vivienda.</span></a>
+          <a class="hs-src" href="https://www.elsaltodiario.com/hordago" target="_blank" rel="noopener"><span class="hs-src-type">Euskal Herria</span><span class="hs-src-name">Hordago · El Salto</span><span class="hs-src-desc">Edición vasca de El Salto; número 84 dedicado a la turistificación.</span></a>
+          <a class="hs-src" href="https://www.berria.eus/" target="_blank" rel="noopener"><span class="hs-src-type">Euskal Herria</span><span class="hs-src-name">Berria</span><span class="hs-src-desc">Diario en euskera.</span></a>
+          <a class="hs-src" href="https://www.naiz.eus/" target="_blank" rel="noopener"><span class="hs-src-type">Euskal Herria</span><span class="hs-src-name">Naiz · Gara</span><span class="hs-src-desc">Información vasca y local.</span></a>
+          <a class="hs-src" href="https://www.argia.eus/" target="_blank" rel="noopener"><span class="hs-src-type">Euskal Herria</span><span class="hs-src-name">Argia</span><span class="hs-src-desc">Semanario en euskera, con reportajes de fondo.</span></a>
+          <a class="hs-src" href="https://www.eitb.eus/es/" target="_blank" rel="noopener"><span class="hs-src-type">Euskal Herria</span><span class="hs-src-name">EITB · Orain</span><span class="hs-src-desc">Radiotelevisión pública vasca y su portal de noticias orain.eus.</span></a>
+          <a class="hs-src" href="https://www.noticiasdegipuzkoa.eus/" target="_blank" rel="noopener"><span class="hs-src-type">Gipuzkoa</span><span class="hs-src-name">Noticias de Gipuzkoa</span><span class="hs-src-desc">Información local de Donostia y Gipuzkoa.</span></a>
+          <a class="hs-src" href="https://www.diariovasco.com/" target="_blank" rel="noopener"><span class="hs-src-type">Gipuzkoa</span><span class="hs-src-name">El Diario Vasco</span><span class="hs-src-desc">Información local de Donostia y Gipuzkoa.</span></a>
+        </div>
+      </section>
+
+      <section class="hs-sec" id="f-verificacion">
+        <h2 class="hs-h2">Periodismo de datos y verificación</h2>
+        <div class="hs-src-grid">
+          <a class="hs-src" href="https://civio.es/" target="_blank" rel="noopener"><span class="hs-src-name">Civio</span><span class="hs-src-desc">Fundación de periodismo de datos; publica sus datos y métodos.</span></a>
+          <a class="hs-src" href="https://maldita.es/" target="_blank" rel="noopener"><span class="hs-src-name">Maldita.es</span><span class="hs-src-desc">Verificación de datos y bulos, también sobre vivienda.</span></a>
+          <a class="hs-src" href="https://www.newtral.es/" target="_blank" rel="noopener"><span class="hs-src-name">Newtral</span><span class="hs-src-desc">Verificación de datos y declaraciones públicas.</span></a>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="hs-foot" id="notes">
+    <details>
+      <summary>Método, definiciones y advertencias</summary>
+      <ul>
+        <li>Las series oficiales se descargaron el 21 de noviembre de 2026 de la API del INE, Eurostat y la OCDE, y son copias fijas, no datos en directo. Las cifras procedentes de informes (Banco de España, Registradores, Fedea, Housing Europe, Funcas, Censo de 2021) se introdujeron a mano. Cada una lleva su fuente original y, cuando la conocimos por una noticia, también la noticia; véase «Cifras de referencia» en Fuentes.</li>
+        <li>Sobrecarga por gastos de vivienda: proporción de personas cuyos gastos totales de vivienda superan el 40 % de la renta disponible del hogar.</li>
+        <li>Ratio precio-renta: cociente de la OCDE entre el precio nominal de la vivienda y la renta disponible nominal per cápita, con base 2015 = 100.</li>
+        <li>El Índice de Precios de Vivienda en Alquiler (IPVA) del INE es experimental, se elabora a partir de declaraciones fiscales y se publica con cerca de año y medio de retraso; 2024 es el último año disponible.</li>
+        <li>El INE cuenta las viviendas turísticas a partir de los anuncios en las principales plataformas. Los cambios en las normas de las plataformas afectan al recuento.</li>
+      </ul>
+    </details>
+  </footer>
+</article>
+</main>
+<footer class="site-foot" id="creditos">
+  <p><b>Descargar los datos:</b> <a href="datos/espana.json" download>datos de España (JSON)</a> · <a href="datos/donostia.json" download>datos de Donostia (JSON)</a>. Cada archivo incluye, en el apartado «meta», el código con el que se prepararon los datos.</p>
+  <p><b>Fuentes y licencias:</b> datos públicos de INE, Eurostat, OCDE, Banco de España, Consejo General del Poder Judicial, Ministerio de Consumo, Gobierno Vasco, Eustat y Ayuntamiento de Donostia, reutilizados citando la fuente. Anuncios de Airbnb: <a href="https://insideairbnb.com" target="_blank" rel="noopener">Inside Airbnb</a> (licencia CC BY 4.0). Gráficos hechos con <a href="https://d3js.org" target="_blank" rel="noopener">d3.js</a>.</p>
+  <p>Datos descargados en noviembre de 2026. Las cifras de informes y noticias se introdujeron a mano con su fuente; si encuentras un error, compruébalo en la fuente original enlazada.</p>
+</footer>
+
+
+<script>
+/* Cargadores: cada fuente lee su tabla del archivo de datos del estudio */
+dash.loader('ine_house_prices', {description: 'Extrae la tabla ine_house_prices del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.ine_house_prices; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('oecd_house_price_ratios', {description: 'Extrae la tabla oecd_house_price_ratios del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.oecd_house_price_ratios; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('eurostat_overburden_by_tenure', {description: 'Extrae la tabla eurostat_overburden_by_tenure del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.eurostat_overburden_by_tenure; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('eurostat_tenure', {description: 'Extrae la tabla eurostat_tenure del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.eurostat_tenure; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('eurostat_age_leaving_home', {description: 'Extrae la tabla eurostat_age_leaving_home del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.eurostat_age_leaving_home; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('eurostat_building_permits_spain', {description: 'Extrae la tabla eurostat_building_permits_spain del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.eurostat_building_permits_spain; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('reference_figures', {description: 'Extrae la tabla reference_figures del archivo de datos del estudio.', fn: ({answer}) => { const d = answer.datasets.reference_figures; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+
+
+/* Calculations */
+
+dash.calc('hp_summary', {
+  title: 'Precio de la vivienda: última variación y distancia al máximo de 2007 y al mínimo de 2014',
+  description: 'Último trimestre del índice del INE comparado con su trimestre más alto antes de 2010 y con su trimestre más bajo.',
+  inputs: ['ine_house_prices'],
+  fn: (prices) => {
+    if (!prices.length) return [];
+    const last = prices[prices.length - 1];
+    const peak = prices.filter((r) => r.quarter < '2010').reduce((a, b) => (b.general > a.general ? b : a));
+    const low = prices.reduce((a, b) => (b.general < a.general ? b : a));
+    const r1 = (v) => Math.round(v * 10) / 10;
+    return [{quarter: last.quarter, yoy_pct: last.yoy_pct, vs_peak_pct: r1((last.general / peak.general - 1) * 100), peak_quarter: peak.quarter, vs_trough_pct: r1((last.general / low.general - 1) * 100), trough_quarter: low.quarter}];
+  }
+});
+dash.calc('oecd_es_summary', {
+  title: 'España: precio real de la vivienda frente a 2007',
+  description: 'Variación del índice de precios reales de la vivienda de la OCDE para España entre 2007 y el último año.',
+  inputs: ['oecd_house_price_ratios'],
+  fn: (ratios) => {
+    const es = ratios.filter((r) => r.country === 'Spain' && r.real_price_index != null && r.real_price_index !== '');
+    if (!es.length) return [];
+    const base = es.find((r) => r.year === 2007), last = es[es.length - 1];
+    return [{latest_year: last.year, real_vs_2007_pct: Math.round((last.real_price_index / base.real_price_index - 1) * 1000) / 10}];
+  }
+});
+dash.calc('supply_gap', {
+  title: 'Déficit de oferta: viviendas terminadas por hogar nuevo y visados frente a 2006',
+  description: 'Viviendas terminadas en 2025 divididas entre los hogares creados en 2025, y visados de 2025 como porcentaje de los de 2006.',
+  inputs: ['reference_figures', 'eurostat_building_permits_spain'],
+  fn: (refs, permits) => {
+    const v = (id) => (refs.find((r) => r.id === id) || {}).value;
+    const p = (y) => (permits.find((r) => r.year === y) || {}).permits_thousands;
+    if (!v('completions_2025') || !p(2006)) return [];
+    return [{homes_per_household: Math.round(v('completions_2025') / v('households_2025') * 100) / 100, permits_vs_2006_pct: Math.round(p(2025) / p(2006) * 100)}];
+  }
+});
+</script>
+
+<script>
+/* Shared chart helpers */
+window.HS = (() => {
+  const L = d3.formatLocale({decimal: ',', thousands: '.', grouping: [3], currency: ['', ' €']});
+  const f1 = L.format('.1f'), f2 = L.format('.2f'), f0 = L.format('.0f'), fi = L.format(',.0f');
+  const P = '\u00a0%';
+  const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sept', 'oct', 'nov', 'dic'];
+  const PAIS = {'Spain': 'España', 'EU-27': 'UE-27', 'Germany': 'Alemania', 'France': 'Francia', 'Italy': 'Italia', 'Netherlands': 'Países Bajos', 'Portugal': 'Portugal', 'Sweden': 'Suecia'};
+  const fmt = {
+    text: (v) => String(v),
+    quarter: (v) => { const m = /^(\d{4})-Q(\d)$/.exec(String(v)); return m ? m[2] + '.º trimestre de ' + m[1] : String(v); },
+    int: (v) => fi(v),
+    thou: (v) => fi(v * 1000),
+    dec1: (v) => f1(v),
+    dec2: (v) => f2(v),
+    pct0: (v) => f0(v) + P,
+    pct1: (v) => f1(v) + P,
+    pct2: (v) => f2(v) + P,
+    spct0: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + f0(Math.abs(v)) + P,
+    tperiod: (v) => { const m = /^(\d{4})-T(\d)$/.exec(String(v)); return m ? m[2] + '.º trimestre de ' + m[1] : String(v); },
+    apct1: (v) => f1(Math.abs(v)) + P,
+    spct1: (v) => (v > 0 ? '+' : v < 0 ? '−' : '') + f1(Math.abs(v)) + P,
+    num0: (v) => fi(v),
+    k: (v) => f0(v / 1000) + 'k',
+  };
+  const C = (i) => dash.colors[i % dash.colors.length];
+  const MUTED = 'var(--cds-chart-muted)';
+
+  function status(el, ...ids) {
+    const rs = ids.map((id) => dash.data(id));
+    if (rs.every((r) => r.status === 'ok')) return rs.map((r) => r.data);
+    el.replaceChildren();
+    const p = document.createElement('p');
+    p.className = 'hs-empty';
+    p.textContent = rs.some((r) => r.status === 'error' || r.status === 'missing') ? 'No se han podido cargar los datos de este gráfico.' : '—';
+    el.append(p);
+    return null;
+  }
+  function setup(el, h, aria) {
+    el.replaceChildren();
+    const w = Math.max(280, Math.floor(el.clientWidth || 600));
+    const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${w} ${h}`).attr('role', 'img').attr('aria-label', aria);
+    const tip = d3.select(el).append('div').attr('class', 'hs-tip').attr('hidden', '');
+    return {svg, w, h, tip};
+  }
+  function showTip(el, tip, event, lines) {
+    tip.selectAll('*').remove();
+    lines.forEach(([k, v], i) => {
+      const row = tip.append('div');
+      if (k) row.append('span').text(k + '  ');
+      row.append('b').text(v);
+    });
+    tip.attr('hidden', null);
+    const [mx, my] = d3.pointer(event, el);
+    const tw = tip.node().offsetWidth, th = tip.node().offsetHeight, W = el.clientWidth;
+    let x = mx + 12; if (x + tw > W) x = Math.max(0, mx - tw - 12);
+    let y = my - th - 8; if (y < 0) y = my + 14;
+    tip.style('left', x + 'px').style('top', y + 'px');
+  }
+  const hideTip = (tip) => tip.attr('hidden', '');
+
+  /* Horizontal bars. o: {label, value, fmt, color(row), aria} */
+  function hbar(el, rows, o) {
+    const rh = 26, h = rows.length * rh + 6;
+    const {svg, w, tip} = setup(el, h, o.aria);
+    const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'hs-lab').text(o.label).attr('y', (d, i) => i * rh + rh / 2 + 4);
+    let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    lw = Math.min(lw, w * 0.42);
+    labs.attr('x', lw).attr('text-anchor', 'end');
+    const vals = rows.map(o.value);
+    const mn = Math.min(0, d3.min(vals)), mx = Math.max(0, d3.max(vals));
+    const x = d3.scaleLinear().domain([mn, mx]).range([lw + 10, w - 58]);
+    svg.append('line').attr('x1', x(0)).attr('x2', x(0)).attr('y1', 0).attr('y2', h).style('stroke', 'var(--cds-chart-axis)');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => Math.min(x(0), x(o.value(d)))).attr('width', (d) => Math.max(1, Math.abs(x(o.value(d)) - x(0))))
+      .attr('y', (d, i) => i * rh + 5).attr('height', rh - 10).attr('rx', 2)
+      .style('fill', (d) => (o.color ? o.color(d) : C(0)));
+    svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'hs-val')
+      .attr('x', (d) => (o.value(d) >= 0 ? x(o.value(d)) + 5 : x(0) + 5)).attr('y', (d, i) => i * rh + rh / 2 + 4)
+      .text((d) => o.fmt(o.value(d)));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', 0).attr('width', w).attr('y', (d, i) => i * rh).attr('height', rh)
+      .style('fill', 'transparent')
+      .on('pointermove', (e, d) => showTip(el, tip, e, [[o.label(d), o.fmt(o.value(d))]].concat(o.tip ? o.tip(d) : [])))
+      .on('pointerleave', () => hideTip(tip));
+  }
+
+  /* Vertical bars over years. o: {x, y, fmt, color(row), aria, labelYears} */
+  function vbar(el, rows, o) {
+    const h = 240;
+    const {svg, w, tip} = setup(el, h, o.aria);
+    const yMax = d3.max(rows, o.y);
+    const y = d3.scaleLinear().domain([0, yMax * 1.12]).nice().range([h - 24, 8]);
+    const ax = svg.append('g').call(d3.axisLeft(y).ticks(4).tickSize(0).tickFormat(o.tick || o.fmt));
+    let lw = 0; ax.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    ax.remove();
+    const left = lw + 8;
+    const x = d3.scaleBand().domain(rows.map(o.x)).range([left, w - 4]).padding(0.18);
+    const g = svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(w - left - 4)).tickFormat(o.tick || o.fmt));
+    g.select('.domain').remove();
+    g.selectAll('text').attr('x', -6);
+    const every = Math.ceil(rows.length / Math.max(2, Math.floor((w - left) / 44)));
+    svg.append('g').attr('transform', `translate(0,${h - 24})`).call(d3.axisBottom(x).tickSize(0).tickValues(rows.map(o.x).filter((v, i) => i % every === 0 || i === rows.length - 1)))
+      .call((s) => s.select('.domain').style('stroke', 'var(--cds-chart-axis)')).selectAll('text').attr('dy', '1em');
+    svg.append('g').selectAll('rect').data(rows).join('rect')
+      .attr('x', (d) => x(o.x(d))).attr('width', x.bandwidth()).attr('y', (d) => y(o.y(d))).attr('height', (d) => y(0) - y(o.y(d))).attr('rx', 1)
+      .style('fill', (d) => (o.color ? o.color(d) : C(0)));
+    const marks = (o.labelYears || []).map((k) => rows.find((r) => o.x(r) === k)).filter(Boolean);
+    svg.append('g').selectAll('text').data(marks).join('text').attr('class', 'hs-val').attr('text-anchor', 'middle')
+      .attr('x', (d) => x(o.x(d)) + x.bandwidth() / 2).attr('y', (d) => y(o.y(d)) - 5).text((d) => o.fmt(o.y(d)));
+    svg.append('g').selectAll('rect').data(rows).join('rect').attr('x', (d) => x(o.x(d)) - x.step() * x.padding() / 2).attr('width', x.step()).attr('y', 0).attr('height', h)
+      .style('fill', 'transparent')
+      .on('pointermove', (e, d) => showTip(el, tip, e, [[String(o.x(d)), o.fmt(o.y(d))]].concat(o.extra ? o.extra(d) : [])))
+      .on('pointerleave', () => hideTip(tip));
+  }
+
+  /* Lines. series: [{name, color, values:[{x, y}]}]; o: {time, yFmt, xFmt, aria, h} */
+  function lines(el, series, o) {
+    const h = o.h || 280;
+    const {svg, w, tip} = setup(el, h, o.aria);
+    const all = series.flatMap((s) => s.values);
+    const y = d3.scaleLinear().domain([Math.min(0, d3.min(all, (d) => d.y)), d3.max(all, (d) => d.y) * 1.05]).nice().range([h - 24, 10]);
+    const ax = svg.append('g').call(d3.axisLeft(y).ticks(5).tickFormat(o.yFmt));
+    let lw = 0; ax.selectAll('text').each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    ax.remove();
+    const probe = svg.append('g').selectAll('text').data(series).join('text').attr('class', 'hs-end').text((s) => s.name);
+    let ew = 0; probe.each(function () { ew = Math.max(ew, this.getComputedTextLength()); });
+    probe.remove();
+    const left = lw + 8, right = Math.min(ew + 12, w * 0.35);
+    const xs = d3.extent(all, (d) => d.x);
+    const x = (o.time ? d3.scaleUtc() : d3.scaleLinear()).domain(xs).range([left, w - right]);
+    const gy = svg.append('g').attr('transform', `translate(${left},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(w - left - right)).tickFormat(o.yFmt));
+    gy.select('.domain').remove(); gy.selectAll('text').attr('x', -6);
+    const nt = Math.max(2, Math.floor((w - left - right) / 70));
+    svg.append('g').attr('transform', `translate(0,${h - 24})`).call(d3.axisBottom(x).ticks(nt).tickSizeOuter(0).tickFormat(o.xFmt))
+      .call((s) => s.select('.domain').style('stroke', 'var(--cds-chart-axis)'));
+    const line = d3.line().x((d) => x(d.x)).y((d) => y(d.y));
+    svg.append('g').selectAll('path').data(series).join('path').attr('d', (s) => line(s.values))
+      .style('fill', 'none').style('stroke', (s) => s.color).style('stroke-width', (s, i) => (i === 0 ? 2.5 : 1.75));
+    // end labels, pushed apart
+    const ends = series.map((s) => ({s, v: s.values[s.values.length - 1], y: y(s.values[s.values.length - 1].y)})).sort((a, b) => a.y - b.y);
+    for (let i = 1; i < ends.length; i++) if (ends[i].y - ends[i - 1].y < 14) ends[i].y = ends[i - 1].y + 14;
+    svg.append('g').selectAll('circle').data(ends).join('circle').attr('cx', (d) => x(d.v.x)).attr('cy', (d) => y(d.v.y)).attr('r', 3).style('fill', (d) => d.s.color);
+    svg.append('g').selectAll('text').data(ends).join('text').attr('class', 'hs-end').attr('x', (d) => x(d.v.x) + 7).attr('y', (d) => d.y + 4)
+      .style('fill', (d) => d.s.color).text((d) => d.s.name);
+    // hover
+    const rule = svg.append('line').attr('y1', 10).attr('y2', h - 24).style('stroke', 'var(--cds-chart-reference)').attr('hidden', '');
+    const xsAll = Array.from(new Set(all.map((d) => +d.x))).sort((a, b) => a - b);
+    svg.append('rect').attr('x', left).attr('width', w - left - right).attr('y', 0).attr('height', h).style('fill', 'transparent')
+      .on('pointermove', (e) => {
+        const [px] = d3.pointer(e);
+        const xv = x.invert(px);
+        const near = xsAll[d3.minIndex(xsAll, (v) => Math.abs(v - +xv))];
+        rule.attr('x1', x(near)).attr('x2', x(near)).attr('hidden', null);
+        const lab = o.tipX ? o.tipX(near) : String(near);
+        showTip(el, tip, e, [['', lab]].concat(series.map((s) => { const p = s.values.find((v) => +v.x === near); return [s.name, p ? o.yFmt(p.y) : '—']; })));
+      })
+      .on('pointerleave', () => { hideTip(tip); rule.attr('hidden', ''); });
+  }
+
+  /* Stacked horizontal bars to 100. parts: [{key, name}] */
+  function stack(el, rows, parts, o) {
+    const rh = 28, top = 24, h = rows.length * rh + top + 4;
+    const {svg, w, tip} = setup(el, h, o.aria);
+    const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'hs-lab').text(o.label).attr('y', (d, i) => top + i * rh + rh / 2 + 4);
+    let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    labs.attr('x', lw).attr('text-anchor', 'end');
+    const x = d3.scaleLinear().domain([0, 100]).range([lw + 10, w - 4]);
+    let lx = lw + 10;
+    parts.forEach((p, j) => {
+      const g = svg.append('g');
+      g.append('rect').attr('x', lx).attr('y', 4).attr('width', 10).attr('height', 10).attr('rx', 2).style('fill', C(j));
+      const t = g.append('text').attr('x', lx + 14).attr('y', 13).text(p.name);
+      lx += 14 + t.node().getComputedTextLength() + 14;
+    });
+    rows.forEach((r, i) => {
+      let acc = 0;
+      parts.forEach((p, j) => {
+        const v = +r[p.key] || 0;
+        svg.append('rect').attr('x', x(acc)).attr('width', Math.max(0, x(acc + v) - x(acc))).attr('y', top + i * rh + 5).attr('height', rh - 10)
+          .style('fill', C(j)).style('stroke', 'var(--color-bg)').style('stroke-width', 1)
+          .on('pointermove', (e) => showTip(el, tip, e, [[o.label(r), ''], ...parts.map((q) => [q.name, fmt.pct1(r[q.key])])]))
+          .on('pointerleave', () => hideTip(tip));
+        if (x(acc + v) - x(acc) > 34) svg.append('text').attr('x', x(acc) + 5).attr('y', top + i * rh + rh / 2 + 4).style('fill', 'var(--color-bg)').style('pointer-events', 'none').text(f0(v) + P);
+        acc += v;
+      });
+    });
+  }
+
+  /* Pesas: dos valores por fila (antes y después). rows: [{label, a, b}] */
+  function dumbbell(el, rows, o) {
+    const rh = 26, top = 24, h = rows.length * rh + top + 4;
+    const {svg, w, tip} = setup(el, h, o.aria);
+    const labs = svg.append('g').selectAll('text').data(rows).join('text').attr('class', 'hs-lab').text((d) => d.label).attr('y', (d, i) => top + i * rh + rh / 2 + 4);
+    let lw = 0; labs.each(function () { lw = Math.max(lw, this.getComputedTextLength()); });
+    lw = Math.min(lw, w * 0.4);
+    labs.attr('x', lw).attr('text-anchor', 'end');
+    const vals = rows.flatMap((r) => [r.a, r.b]).filter((v) => v != null);
+    const x = d3.scaleLinear().domain([d3.min(vals) * 0.96, d3.max(vals) * 1.02]).range([lw + 14, w - 70]);
+    const lg = svg.append('g');
+    lg.append('circle').attr('cx', lw + 18).attr('cy', 9).attr('r', 5).style('fill', MUTED);
+    const t1 = lg.append('text').attr('x', lw + 28).attr('y', 13).text(o.aName);
+    const x2 = lw + 40 + t1.node().getComputedTextLength();
+    lg.append('circle').attr('cx', x2).attr('cy', 9).attr('r', 5).style('fill', C(0));
+    lg.append('text').attr('x', x2 + 10).attr('y', 13).text(o.bName);
+    rows.forEach((r, i) => {
+      const y = top + i * rh + rh / 2;
+      const g = svg.append('g');
+      if (r.a != null && r.b != null) g.append('line').attr('x1', x(r.a)).attr('x2', x(r.b)).attr('y1', y).attr('y2', y).style('stroke', 'var(--cds-chart-grid)').style('stroke-width', 3);
+      if (r.a != null) g.append('circle').attr('cx', x(r.a)).attr('cy', y).attr('r', 5).style('fill', MUTED);
+      if (r.b != null) g.append('circle').attr('cx', x(r.b)).attr('cy', y).attr('r', 5).style('fill', C(0));
+      const end = Math.max(r.a != null ? x(r.a) : 0, r.b != null ? x(r.b) : 0);
+      g.append('text').attr('class', 'hs-val').attr('x', end + 9).attr('y', y + 4).text(r.b != null ? o.fmt(r.b) : '');
+      g.append('rect').attr('x', 0).attr('width', w).attr('y', y - rh / 2).attr('height', rh).style('fill', 'transparent')
+        .on('pointermove', (e) => showTip(el, tip, e, [[r.label, ''], [o.aName, r.a != null ? o.fmt(r.a) : '—'], [o.bName, r.b != null ? o.fmt(r.b) : '—']].concat(r.a && r.b ? [['Diferencia', (r.b >= r.a ? '+' : '') + o.fmt(r.b - r.a)], ['Cambio', fmt.spct1((r.b / r.a - 1) * 100)]] : [])))
+        .on('pointerleave', () => hideTip(tip));
+    });
+  }
+  const pais = (c) => PAIS[c] || c;
+  const mes = (t) => { const d = new Date(t); return MESES[d.getUTCMonth()] + ' ' + d.getUTCFullYear(); };
+  return {fmt, C, MUTED, status, hbar, vbar, lines, stack, dumbbell, pais, mes};
+})();
+</script>
+
+<script>
+/* Numbers inside sentences and tiles */
+dash.draw('num', (el) => {
+  const r = dash.data(el.dataset.source);
+  if (r.status !== 'ok' || !Array.isArray(r.data)) { el.textContent = '—'; return; }
+  let row;
+  if (el.dataset.where) {
+    const conds = el.dataset.where.split('&').map((s) => s.split('=').map(decodeURIComponent));
+    row = r.data.find((d) => conds.every(([k, v]) => String(d[k]) === v));
+  } else row = r.data[+(el.dataset.row || 0)];
+  const v = row ? row[el.dataset.field] : null;
+  el.textContent = v == null || v === '' ? '—' : HS.fmt[el.dataset.fmt || 'dec1'](v);
+});
+
+const SPAIN = (d) => (d.country === 'Spain' ? HS.C(0) : HS.MUTED);
+const latestBy = (rows, filter) => { const f = rows.filter(filter); const y = d3.max(f, (r) => r.year); return f.filter((r) => r.year === y); };
+
+dash.draw('prices', (el) => {
+  const got = HS.status(el, 'ine_house_prices'); if (!got) return;
+  const rows = got[0];
+  const pt = (k) => rows.map((r) => ({x: new Date(r.date + 'T00:00:00Z'), y: r[k]}));
+  HS.lines(el, [
+    {name: 'General', color: HS.C(0), values: pt('general')},
+    {name: 'Segunda mano', color: HS.C(1), values: pt('second_hand')},
+    {name: 'Nueva', color: HS.C(2), values: pt('new_build')},
+  ], {time: true, yFmt: HS.fmt.num0, xFmt: d3.utcFormat('%Y'), tipX: (t) => { const d = new Date(t); return (Math.floor(d.getUTCMonth() / 3) + 1) + '.º trim. ' + d.getUTCFullYear(); }, aria: 'Gráfico de líneas del índice de precios de vivienda en España de 2007 a 2026, general, nueva y de segunda mano'});
+});
+
+
+
+dash.draw('overburden', (el) => {
+  const got = HS.status(el, 'eurostat_overburden_by_tenure'); if (!got) return;
+  const rows = latestBy(got[0], (r) => r.tenure === 'RENT_MKT').sort((a, b) => b.overburden_pct - a.overburden_pct);
+  HS.hbar(el, rows, {label: (d) => HS.pais(d.country), value: (d) => d.overburden_pct, fmt: HS.fmt.pct1, color: SPAIN, aria: 'Gráfico de barras de la sobrecarga por gastos de vivienda de los inquilinos a precio de mercado por país'});
+});
+
+
+dash.draw('permits', (el) => {
+  const got = HS.status(el, 'eurostat_building_permits_spain'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.permits_thousands, fmt: (v) => HS.fmt.num0(v) + 'k', labelYears: [2006, 2013, 2025], aria: 'Gráfico de columnas de las viviendas nuevas autorizadas en España cada año desde 2005'});
+});
+
+
+
+
+
+dash.draw('social', (el) => {
+  const got = HS.status(el, 'reference_figures'); if (!got) return;
+  const v = (id) => (got[0].find((r) => r.id === id) || {}).value;
+  const rows = [
+    {label: 'España, estricta', value: v('social_es_low'), es: true},
+    {label: 'España, amplia', value: v('social_es_high'), es: true},
+    {label: 'Media UE', value: v('social_eu'), es: false},
+  ].filter((r) => r.value != null);
+  HS.hbar(el, rows, {label: (d) => d.label, value: (d) => d.value, fmt: HS.fmt.pct1, color: (d) => (d.es ? HS.C(0) : HS.MUTED), aria: 'Gráfico de barras de la vivienda social sobre el total en España y la UE'});
+});
+
+
+dash.draw('tenure', (el) => {
+  const got = HS.status(el, 'eurostat_tenure'); if (!got) return;
+  const rows = got[0].slice().sort((a, b) => b.owner_pct - a.owner_pct);
+  HS.stack(el, rows, [{key: 'owner_pct', name: 'Propiedad'}, {key: 'renter_market_pct', name: 'Alquiler de mercado'}, {key: 'renter_reduced_or_free_pct', name: 'Reducido o gratuito'}],
+    {label: (d) => HS.pais(d.country), aria: 'Gráfico de barras apiladas de la población según régimen de tenencia por país'});
+});
+
+/* Donostia: cargadores (cada fuente lee su tabla del archivo de datos de Donostia) */
+dash.loader('dss_barrios_geo', {description: 'Extrae la tabla dss_barrios_geo del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_barrios_geo; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_alquiler_barrio', {description: 'Extrae la tabla dss_alquiler_barrio del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_alquiler_barrio; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_alquiler_nuevos_barrio', {description: 'Extrae la tabla dss_alquiler_nuevos_barrio del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_alquiler_nuevos_barrio; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_alquiler_ciudad', {description: 'Extrae la tabla dss_alquiler_ciudad del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_alquiler_ciudad; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_compraventa_barrio', {description: 'Extrae la tabla dss_compraventa_barrio del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_compraventa_barrio; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_compraventa_ciudad', {description: 'Extrae la tabla dss_compraventa_ciudad del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_compraventa_ciudad; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_vut_registro', {description: 'Extrae la tabla dss_vut_registro del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_vut_registro; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_airbnb', {description: 'Extrae la tabla dss_airbnb del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_airbnb; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_hoteles_ine', {description: 'Extrae la tabla dss_hoteles_ine del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_hoteles_ine; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_cambios_uso', {description: 'Extrae la tabla dss_cambios_uso del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_cambios_uso; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_politica', {description: 'Extrae la tabla dss_politica del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_politica; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_renta', {description: 'Extrae la tabla dss_renta del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_renta; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_renta_barrio', {description: 'Extrae la tabla dss_renta_barrio del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_renta_barrio; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_salario_pv', {description: 'Extrae la tabla dss_salario_pv del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_salario_pv; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_poblacion', {description: 'Extrae la tabla dss_poblacion del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_poblacion; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_contratos_nuevos', {description: 'Extrae la tabla dss_contratos_nuevos del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_contratos_nuevos; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_temporada_gip', {description: 'Extrae la tabla dss_temporada_gip del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_temporada_gip; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_alquiler_entorno', {description: 'Extrae la tabla dss_alquiler_entorno del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_alquiler_entorno; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_padron_barrio', {description: 'Extrae la tabla dss_padron_barrio del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_padron_barrio; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_desahucios', {description: 'Extrae la tabla dss_desahucios del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_desahucios; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_vpo_udalmap', {description: 'Extrae la tabla dss_vpo_udalmap del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_vpo_udalmap; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_no_principales', {description: 'Extrae la tabla dss_no_principales del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_no_principales; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+dash.loader('dss_referencia', {description: 'Extrae la tabla dss_referencia del archivo de datos de Donostia.', fn: ({answer}) => { const d = answer.datasets.dss_referencia; return {data: d, columns: Object.keys(d[0]), meta: answer.meta}; }});
+
+dash.calc('dss_resumen', {
+  title: 'Donostia: cifras de tendencia y de esfuerzo',
+  description: 'Alquiler anual de un contrato nuevo frente al salario mediano vasco y a la renta de 18 a 39 años; años de renta para comprar 70 m²; cambios en contratos, plazas hoteleras y población; totales del registro turístico y de Airbnb.',
+  inputs: ['dss_hoteles_ine', 'dss_alquiler_ciudad', 'dss_vut_registro', 'dss_airbnb', 'dss_renta', 'dss_salario_pv', 'dss_contratos_nuevos', 'dss_compraventa_ciudad', 'dss_poblacion', 'dss_referencia'],
+  fn: (hoteles, alquiler, registro, airbnb, renta, salario, contratos, venta, poblacion, referencia) => {
+    if (!hoteles.length || !alquiler.length || !registro.length || !airbnb.length || !renta.length || !salario.length || !contratos.length || !venta.length || !poblacion.length || !referencia.length) return [];
+    const r1 = (v) => Math.round(v * 10) / 10;
+    const pct = (a, b) => r1((b / a - 1) * 100);
+    const med = (a) => { const s = a.filter((v) => v != null).sort((x, y) => x - y); if (!s.length) return null; const m = Math.floor(s.length / 2); return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+    const rentYear = (y) => { const q = alquiler.filter((r) => String(r.period).startsWith(y + '-T')); if (q.length) return d3.mean(q, (r) => r.new_rent_eur_month); const a = alquiler.find((r) => r.period === String(y)); return a ? a.new_rent_eur_month : null; };
+    const sal = (y) => (salario.find((r) => r.year === y) || {}).salario_mediano;
+    const ren = (y) => renta.find((r) => r.year === y) || {};
+    const ref = (id) => (referencia.find((r) => r.id === id) || {}).value;
+    const h0 = hoteles[0], h1 = hoteles[hoteles.length - 1];
+    const viv = registro.filter((v) => v.type === 'Vivienda');
+    const c = (y) => (contratos.find((r) => r.year === y) || {}).contratos_nuevos;
+    const p = (y) => (poblacion.find((r) => r.year === y) || {}).poblacion;
+    const last = venta[venta.length - 1];
+    return [{
+      rent_vs_salary_first: r1(rentYear(2016) * 12 / sal(2016) * 100), rent_vs_salary_last: r1(rentYear(2024) * 12 / sal(2024) * 100),
+      rent_vs_young_last: r1(rentYear(2024) * 12 / ren(2024).renta_18_39 * 100),
+      rent_growth_pct: pct(rentYear(2016), rentYear(2024)), salary_growth_pct: pct(sal(2016), sal(2024)),
+      salary_mean_growth_pct: pct((salario.find((r) => r.year === 2016) || {}).salario_medio, (salario.find((r) => r.year === 2024) || {}).salario_medio), income_growth_pct: pct(ren(2016).renta_persona, ren(2024).renta_persona),
+      buy_years_family: r1(70 * last.price_eur_m2 / ren(2024).renta_familia), buy_years_young: Math.round(70 * last.price_eur_m2 / ren(2024).renta_18_39),
+      contracts_change_pct: pct(c(2021), c(2025)),
+      avg_size_m2: Math.round(ref('renta_media') / ref('renta_m2_media')),
+      beds_first_year: h0.year, beds_first: h0.hotel_beds_avg, beds_last_year: h1.year, beds_last: h1.hotel_beds_avg,
+      stays_ratio: r1(h1.overnight_stays / h0.overnight_stays), pop_growth_pct: pct(p(h0.year), p(2025)),
+      vut_flats: viv.length, vut_rooms: registro.length - viv.length, vut_pre2020_pct: r1(registro.filter((v) => v.year <= 2019).length / registro.length * 100),
+      vut_median_m2: med(viv.map((v) => v.m2)),
+      airbnb_total: airbnb.length, airbnb_room_pct: r1(airbnb.filter((a) => a.room_type !== 'Entire home/apt').length / airbnb.length * 100),
+      airbnb_midterm_pct: r1(airbnb.filter((a) => a.minimum_nights >= 31).length / airbnb.length * 100),
+      airbnb_multi5_pct: r1(airbnb.filter((a) => a.host_listings >= 5).length / airbnb.length * 100),
+      airbnb_multi10_pct: r1(airbnb.filter((a) => a.host_listings >= 10).length / airbnb.length * 100),
+      beds_growth_pct: pct(h0.hotel_beds_avg, h1.hotel_beds_avg),
+      vut_total: registro.length,
+      vut_share_stock: r1(registro.length / (ref('censo2011_principales') + ref('censo2011_secundarias') + ref('censo2011_vacias')) * 100),
+    }];
+  }
+});
+
+dash.calc('dss_indices', {
+  title: 'Alquiler, salario y renta: índice 2016 = 100',
+  description: 'Cada serie dividida por su valor de 2016. El alquiler de 2024 es la media de sus cuatro trimestres. Salario medio y mediano de Euskadi.',
+  inputs: ['dss_alquiler_ciudad', 'dss_salario_pv', 'dss_renta'],
+  fn: (alquiler, salario, renta) => {
+    if (!alquiler.length || !salario.length || !renta.length) return [];
+    const rentYear = (y) => { const q = alquiler.filter((r) => String(r.period).startsWith(y + '-T')); if (q.length) return q.reduce((s, r) => s + r.new_rent_eur_month, 0) / q.length; const a = alquiler.find((r) => r.period === String(y)); return a ? a.new_rent_eur_month : null; };
+    const out = [];
+    for (let y = 2016; y <= 2024; y++) {
+      const s = salario.find((r) => r.year === y), r = renta.find((x) => x.year === y);
+      if (!s || !r || rentYear(y) == null) continue;
+      out.push({year: y, alquiler: rentYear(y), salario: s.salario_mediano, salario_medio: s.salario_medio, renta_persona: r.renta_persona, renta_18_39: r.renta_18_39});
+    }
+    const b = out[0];
+    return out.map((o) => ({year: o.year, alquiler: Math.round(o.alquiler / b.alquiler * 1000) / 10, salario: Math.round(o.salario / b.salario * 1000) / 10, salario_medio: Math.round(o.salario_medio / b.salario_medio * 1000) / 10,
+      renta_persona: Math.round(o.renta_persona / b.renta_persona * 1000) / 10, renta_18_39: Math.round(o.renta_18_39 / b.renta_18_39 * 1000) / 10}));
+  }
+});
+
+dash.calc('dss_entorno', {
+  title: 'Alquiler nuevo en Donostia y su comarca: 2016 frente a 2025',
+  description: 'Renta media de los contratos nuevos de 2016 y de 2025 en cada municipio y su subida en porcentaje.',
+  inputs: ['dss_alquiler_entorno'],
+  fn: (entorno) => {
+    const by = {};
+    entorno.forEach((r) => { (by[r.municipio] = by[r.municipio] || {})[r.year] = r.new_rent_eur_month; });
+    return Object.keys(by).filter((m) => by[m][2016] && by[m][2025]).map((m) => ({municipio: m, rent_2016: by[m][2016], rent_2025: by[m][2025], growth_pct: Math.round((by[m][2025] / by[m][2016] - 1) * 1000) / 10}));
+  }
+});
+
+dash.calc('dss_salario_tramos', {
+  title: 'Salario bruto anual por tramos en Euskadi: 2016 y 2024',
+  description: 'Percentiles 10, 25, 50 (mediana), 75 y 90 del salario bruto anual en Euskadi en 2016 y 2024, con su subida en euros y en porcentaje.',
+  inputs: ['dss_salario_pv'],
+  fn: (salario) => {
+    const a = salario.find((r) => r.year === 2016), b = salario.find((r) => r.year === 2024);
+    if (!a || !b) return [];
+    return [['p10', '10 % peor pagado', 'salario_p10'], ['p25', '25 % peor pagado', 'salario_p25'], ['p50', 'Mediana', 'salario_mediano'], ['p75', '25 % mejor pagado', 'salario_p75'], ['p90', '10 % mejor pagado', 'salario_p90']]
+      .map(([tramo, label, k]) => ({tramo, label, s2016: a[k], s2024: b[k], growth_eur: b[k] - a[k], growth_pct: Math.round((b[k] / a[k] - 1) * 1000) / 10}));
+  }
+});
+
+dash.calc('dss_brechas', {
+  title: 'Distancias en euros: salarios y renta por barrio',
+  description: 'Diferencia entre el salario anual del percentil 90 y el del percentil 10 en Euskadi (2016 y 2024), y entre la renta por persona del barrio con más renta y la del que menos en Donostia (2016 y 2024).',
+  inputs: ['dss_salario_pv', 'dss_renta_barrio'],
+  fn: (salario, renta) => {
+    const s = (y) => salario.find((r) => r.year === y) || {};
+    const by = (y) => renta.filter((r) => r.year === y && r.renta_persona != null);
+    const r24 = by(2024), r16 = by(2016);
+    if (!r24.length || !r16.length || !s(2016).salario_p90) return [];
+    const top = r24.reduce((a, b) => (b.renta_persona > a.renta_persona ? b : a)), bot = r24.reduce((a, b) => (b.renta_persona < a.renta_persona ? b : a));
+    const v16 = (code) => (r16.find((r) => r.code === code) || {}).renta_persona;
+    return [{sal_gap_2016: s(2016).salario_p90 - s(2016).salario_p10, sal_gap_2024: s(2024).salario_p90 - s(2024).salario_p10,
+      renta_top: top.barrio, renta_bottom: bot.barrio, renta_gap_2016: v16(top.code) - v16(bot.code), renta_gap_2024: top.renta_persona - bot.renta_persona}];
+  }
+});
+
+/* Donostia: gráficos */
+dash.draw('dss_spread', (el) => {
+  const got = HS.status(el, 'dss_referencia', 'dss_alquiler_ciudad'); if (!got) return;
+  const v = (id) => (got[0].find((r) => r.id === id) || {}).value;
+  const ultimo = got[1][got[1].length - 1];
+  const rows = [
+    {label: 'Se paga: contratos en curso', value: v('renta_p50'), c: 1},
+    {label: 'Se paga: contratos nuevos', value: ultimo.new_rent_eur_month, c: 1},
+    {label: 'Se pide: alquiler normal', value: v('precio_anuncio_residencial'), c: 0},
+    {label: 'Se pide: alquiler de temporada', value: v('precio_anuncio_temporada'), c: 0},
+  ].filter((r) => r.value != null);
+  HS.hbar(el, rows, {label: (d) => d.label, value: (d) => d.value, fmt: (x) => HS.fmt.num0(x) + ' €', color: (d) => HS.C(d.c), aria: 'Gráfico de barras que compara lo que se paga en los contratos de alquiler con lo que piden los anuncios en Donostia'});
+});
+dash.draw('dss_contracts', (el) => {
+  const got = HS.status(el, 'dss_contratos_nuevos'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.contratos_nuevos, fmt: HS.fmt.num0, labelYears: [2016, 2021, 2025], color: () => HS.C(1), aria: 'Gráfico de columnas de los contratos de alquiler nuevos firmados cada año en Donostia'});
+});
+dash.draw('dss_temporada', (el) => {
+  const got = HS.status(el, 'dss_temporada_gip'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.temporada, fmt: HS.fmt.num0, labelYears: got[0].map((d) => d.year), color: () => HS.C(2),
+    extra: (d) => [['Contratos de vivienda habitual', HS.fmt.num0(d.habitual)]], aria: 'Gráfico de columnas de los contratos de alquiler de temporada en curso en Gipuzkoa'});
+});
+dash.draw('dss_index', (el) => {
+  const got = HS.status(el, 'dss_indices'); if (!got) return;
+  const s = (k) => got[0].map((r) => ({x: r.year, y: r[k]}));
+  HS.lines(el, [
+    {name: 'Alquiler nuevo', color: HS.C(0), values: s('alquiler')},
+    {name: 'Renta por persona', color: HS.C(1), values: s('renta_persona')},
+    {name: 'Renta 18-39 años', color: HS.C(2), values: s('renta_18_39')},
+    {name: 'Salario medio', color: HS.C(3), values: s('salario_medio')},
+    {name: 'Salario mediano', color: HS.MUTED, values: s('salario')},
+  ], {time: false, h: 280, yFmt: HS.fmt.num0, xFmt: d3.format('d'), aria: 'Gráfico de líneas que compara la subida del alquiler, la renta y el salario desde 2016'});
+});
+dash.draw('dss_beds', (el) => {
+  const got = HS.status(el, 'dss_hoteles_ine'); if (!got) return;
+  HS.lines(el, [{name: 'Plazas', color: HS.C(0), values: got[0].map((r) => ({x: r.year, y: r.hotel_beds_avg}))}],
+    {time: false, h: 250, yFmt: HS.fmt.num0, xFmt: d3.format('d'), aria: 'Gráfico de líneas de las plazas hoteleras en Donostia por año desde 2005'});
+});
+dash.draw('dss_vut_years', (el) => {
+  const got = HS.status(el, 'dss_vut_registro'); if (!got) return;
+  const by = d3.rollups(got[0], (v) => ({n: v.length, rooms: v.filter((x) => x.type !== 'Vivienda').length}), (d) => d.year).sort((a, b) => a[0] - b[0]).map(([y, v]) => ({year: y, n: v.n, rooms: v.rooms}));
+  HS.vbar(el, by, {x: (d) => d.year, y: (d) => d.n, fmt: HS.fmt.num0, labelYears: by.map((d) => d.year), color: () => HS.C(1),
+    extra: (d) => [['De ellas, habitaciones', HS.fmt.num0(d.rooms)]], aria: 'Gráfico de columnas de las altas de pisos turísticos en el registro por año'});
+});
+dash.draw('dss_sale_barrios', (el) => {
+  const got = HS.status(el, 'dss_compraventa_barrio'); if (!got) return;
+  const rows = d3.groups(got[0], (d) => d.barrio).map(([b, v]) => ({label: b, a: (v.find((x) => x.period === '4T 2023') || {}).price_eur_m2, b: (v.find((x) => x.period === '4T 2025') || {}).price_eur_m2}))
+    .filter((r) => r.b != null).sort((x, y) => y.b - x.b);
+  HS.dumbbell(el, rows, {aName: 'Finales de 2023', bName: 'Finales de 2025', fmt: (v) => HS.fmt.num0(v) + ' €', aria: 'Gráfico del precio de venta por metro cuadrado por barrio a finales de 2023 y de 2025'});
+});
+dash.draw('dss_tramos', (el) => {
+  const got = HS.status(el, 'dss_salario_tramos'); if (!got) return;
+  HS.hbar(el, got[0], {label: (d) => d.label, value: (d) => d.growth_eur, fmt: (v) => '+' + HS.fmt.num0(v) + ' €', color: () => HS.C(0),
+    tip: (d) => [['2016', HS.fmt.num0(d.s2016) + ' €'], ['2024', HS.fmt.num0(d.s2024) + ' €'], ['Subida', HS.fmt.spct1(d.growth_pct)]], aria: 'Gráfico de barras de la subida del salario anual entre 2016 y 2024 por tramo, en euros'});
+});
+dash.draw('dss_renta_barrios', (el) => {
+  const got = HS.status(el, 'dss_renta_barrio'); if (!got) return;
+  const rows = d3.groups(got[0], (d) => d.barrio).map(([b, v]) => ({label: b, a: (v.find((x) => x.year === 2016) || {}).renta_persona, b: (v.find((x) => x.year === 2024) || {}).renta_persona}))
+    .filter((r) => r.a != null && r.b != null).sort((x, y) => y.b - x.b);
+  HS.dumbbell(el, rows, {aName: '2016', bName: '2024', fmt: (v) => HS.fmt.num0(v) + ' €', aria: 'Gráfico de la renta disponible por persona en cada barrio de Donostia en 2016 y 2024'});
+});
+dash.draw('dss_no_principales', (el) => {
+  const got = HS.status(el, 'dss_no_principales'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.viviendas_no_principales, fmt: HS.fmt.num0, labelYears: [2010, 2016, 2022], color: () => HS.C(1), aria: 'Gráfico de columnas de las viviendas sin nadie empadronado en Donostia entre 2010 y 2022'});
+});
+dash.draw('dss_vpo', (el) => {
+  const got = HS.status(el, 'dss_vpo_udalmap'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.vpo_5y_per_1000, fmt: HS.fmt.dec2, labelYears: [2004, 2012, 2024], color: () => HS.C(0), aria: 'Gráfico de columnas de las viviendas protegidas terminadas en Donostia por cada 1.000 habitantes'});
+});
+dash.draw('dss_desahucios_chart', (el) => {
+  const got = HS.status(el, 'dss_desahucios'); if (!got) return;
+  HS.vbar(el, got[0], {x: (d) => d.year, y: (d) => d.total, fmt: HS.fmt.num0, labelYears: [2013, 2019, 2025], color: () => HS.C(2),
+    extra: (d) => [['Impago de alquiler', HS.fmt.num0(d.impago_alquiler)], ['Impago de hipoteca', HS.fmt.num0(d.ejecucion_hipotecaria)], ['Otros', HS.fmt.num0(d.otros)]], aria: 'Gráfico de columnas de los desahucios ejecutados en el partido judicial de Donostia entre 2013 y 2025'});
+});
+dash.draw('dss_edad', (el) => {
+  const got = HS.status(el, 'dss_padron_barrio'); if (!got) return;
+  const c = got[0].filter((r) => r.code === 0).sort((a, b) => a.year - b.year);
+  HS.lines(el, [{name: '20 a 39 años', color: HS.C(0), values: c.map((r) => ({x: r.year, y: r.pct_20_39}))}, {name: '65 o más', color: HS.C(1), values: c.map((r) => ({x: r.year, y: r.pct_65}))}],
+    {time: false, h: 250, yFmt: (v) => HS.fmt.num0(v) + ' %', xFmt: d3.format('d'), aria: 'Gráfico de líneas del peso de la población de 20 a 39 años y de 65 o más en Donostia desde 2000'});
+});
+dash.draw('dss_edad_barrios', (el) => {
+  const got = HS.status(el, 'dss_padron_barrio'); if (!got) return;
+  const rows = d3.groups(got[0].filter((r) => r.code !== 0), (d) => d.barrio).map(([b, v]) => { const a = v.find((x) => x.year === 2010), z = v.find((x) => x.year === 2025); return a && z && z.total >= 1000 ? {label: b, a: a.pct_20_39, b: z.pct_20_39} : null; })
+    .filter(Boolean).sort((x, y) => y.b - x.b);
+  HS.dumbbell(el, rows, {aName: '2010', bName: '2025', fmt: (v) => HS.fmt.dec1(v) + ' %', aria: 'Gráfico del porcentaje de población de 20 a 39 años por barrio en 2010 y 2025'});
+});
+dash.draw('dss_entorno_chart', (el) => {
+  const got = HS.status(el, 'dss_entorno'); if (!got) return;
+  const rows = got[0].map((r) => ({label: r.municipio.replace('Donostia / San Sebastián', 'Donostia'), a: r.rent_2016, b: r.rent_2025})).sort((x, y) => y.b - x.b);
+  HS.dumbbell(el, rows, {aName: '2016', bName: '2025', fmt: (v) => HS.fmt.num0(v) + ' €', aria: 'Gráfico del alquiler de los contratos nuevos en Donostia y los municipios de su comarca en 2016 y 2025'});
+});
+const safeUrl = (u) => (typeof u === 'string' && /^https?:\/\//.test(u) ? u : null);
+const addLinks = (node, c) => {
+  const nu = safeUrl(c.news_url), pu = safeUrl(c.primary_url);
+  const wrap = document.createElement('div'); wrap.className = 'hs-case-src';
+  if (nu) { const a = document.createElement('a'); a.href = nu; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Noticia: ' + (c.news || 'enlace'); wrap.append(a); }
+  if (pu) { const a = document.createElement('a'); a.href = pu; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Fuente original: ' + (c.primary || 'documento'); wrap.append(a); }
+  else if (c.primary) { const s = document.createElement('span'); s.textContent = c.primary; wrap.append(s); }
+  node.append(wrap);
+};
+dash.draw('dss_cases', (el) => {
+  const r = dash.data('dss_cambios_uso');
+  el.replaceChildren();
+  if (r.status !== 'ok') { const li = document.createElement('li'); li.className = 'hs-empty'; li.textContent = r.status === 'error' ? 'No se ha podido cargar la lista.' : '—'; el.append(li); return; }
+  r.data.slice().sort((a, b) => (a.year || 9999) - (b.year || 9999)).forEach((c) => {
+    const li = document.createElement('li'); li.className = 'hs-case';
+    const y = document.createElement('span'); y.className = 'hs-case-y'; y.textContent = c.year ? String(c.year) : 's. f.';
+    const body = document.createElement('div'); body.className = 'hs-case-b';
+    const h = document.createElement('div'); h.className = 'hs-case-n'; h.textContent = c.name;
+    const st = document.createElement('span'); st.className = 'hs-pill'; st.textContent = c.status; h.append(' ', st);
+    const ch = document.createElement('div'); ch.className = 'hs-case-c'; ch.textContent = 'Antes: ' + c.before + '. Ahora: ' + c.after + '.';
+    const n = document.createElement('div'); n.className = 'hs-case-t'; n.textContent = c.note;
+    body.append(h, ch, n); addLinks(body, c); li.append(y, body); el.append(li);
+  });
+});
+dash.draw('dss_policy', (el) => {
+  const r = dash.data('dss_politica');
+  el.replaceChildren();
+  if (r.status !== 'ok') return;
+  r.data.forEach((c) => {
+    const li = document.createElement('li'); li.className = 'hs-case';
+    const y = document.createElement('span'); y.className = 'hs-case-y'; y.textContent = String(c.year);
+    const b = document.createElement('div'); b.className = 'hs-case-b';
+    const t = document.createElement('div'); t.className = 'hs-case-c'; t.textContent = c.event;
+    b.append(t); addLinks(b, c); li.append(y, b); el.append(li);
+  });
+});
+
+/* Mapa de Donostia */
+(() => {
+  const byCodeTime = (rows, timeKey, valueKey, orderKey) => rows.filter((d) => d[valueKey] != null).map((d) => ({code: d.code, time: d[timeKey], order: orderKey ? d[orderKey] : d[timeKey], value: d[valueKey]}));
+  const LAYERS = [
+    {id: 'rent_m2', desc: "Lo que paga cada mes un inquilino por metro cuadrado, de media, en los contratos en curso a 31 de diciembre.", src: "Gobierno Vasco, EMAL", name: 'Alquiler: lo que se paga por metro cuadrado', kind: 'choro', srcs: ['dss_alquiler_barrio'], rows: ([a]) => byCodeTime(a, 'year', 'rent_eur_m2'), unit: (v) => HS.fmt.dec1(v) + ' €/m²', step: 0.1, thLabel: 'Barrios donde cuesta como mucho'},
+    {id: 'rent_new', desc: "Alquiler mensual medio de los contratos firmados ese año.", src: "Gobierno Vasco, EMAL", name: 'Alquiler: precio de los contratos nuevos (€ al mes)', kind: 'choro', srcs: ['dss_alquiler_nuevos_barrio'], rows: ([a]) => byCodeTime(a, 'year', 'new_rent_eur_month'), unit: (v) => HS.fmt.num0(v) + ' €/mes', step: 10, thLabel: 'Barrios donde cuesta como mucho'},
+    {id: 'effort', desc: "Un año de alquiler de un contrato nuevo dividido entre la renta media anual por persona del barrio. Un 60 % significa que una persona con la renta media del barrio gastaría en alquiler el 60 % de lo que ingresa.", src: "Gobierno Vasco, EMAL; Eustat", name: 'Esfuerzo: un año de alquiler nuevo frente a la renta por persona del barrio', kind: 'choro', srcs: ['dss_alquiler_nuevos_barrio', 'dss_renta_barrio'],
+      rows: ([a, r]) => a.map((d) => { const x = r.find((y) => y.code === d.code && y.year === d.year); return x && x.renta_persona ? {code: d.code, time: d.year, order: d.year, value: Math.round(d.new_rent_eur_month * 12 / x.renta_persona * 1000) / 10} : null; }).filter(Boolean),
+      unit: (v) => HS.fmt.dec1(v) + ' %', step: 1, thLabel: 'Barrios donde el esfuerzo es como mucho'},
+    {id: 'income', desc: "Ingresos medios por persona adulta después de impuestos (sueldos, pensiones y otras rentas).", src: "Eustat, vía datos abiertos del Ayuntamiento", name: 'Renta disponible por persona', kind: 'choro', srcs: ['dss_renta_barrio'], rows: ([r]) => byCodeTime(r, 'year', 'renta_persona'), unit: (v) => HS.fmt.num0(v) + ' €/año', step: 250, thLabel: 'Barrios con renta de como mucho'},
+    {id: 'young', desc: "Porcentaje de la población del barrio que tiene entre 20 y 39 años.", src: "Padrón municipal, Ayuntamiento de Donostia", name: 'Población de 20 a 39 años (% del barrio)', kind: 'choro', srcs: ['dss_padron_barrio'], rows: ([p]) => byCodeTime(p.filter((r) => r.code !== 0), 'year', 'pct_20_39'), unit: (v) => HS.fmt.dec1(v) + ' %', step: 0.5, thLabel: 'Barrios con como mucho'},
+    {id: 'old', desc: "Porcentaje de la población del barrio que tiene 65 años o más.", src: "Padrón municipal, Ayuntamiento de Donostia", name: 'Población de 65 años o más (% del barrio)', kind: 'choro', srcs: ['dss_padron_barrio'], rows: ([p]) => byCodeTime(p.filter((r) => r.code !== 0), 'year', 'pct_65'), unit: (v) => HS.fmt.dec1(v) + ' %', step: 0.5, thLabel: 'Barrios con como mucho'},
+    {id: 'sale', desc: "Precio medio por metro cuadrado de las viviendas vendidas en los 12 meses anteriores. Solo barrios con al menos 30 ventas.", src: "Gobierno Vasco, con datos de Registradores", name: 'Comprar: precio por metro cuadrado', kind: 'choro', srcs: ['dss_compraventa_barrio'], rows: ([s]) => byCodeTime(s, 'period', 'price_eur_m2', 't'), unit: (v) => HS.fmt.num0(v) + ' €/m²', step: 50, thLabel: 'Barrios donde cuesta como mucho'},
+    {id: 'vut', desc: "Cada punto es un piso o una habitación registrada para uso turístico; el mapa muestra los registrados hasta el año elegido que siguen activos hoy. La mancha de color indica dónde se concentran.", src: "Gobierno Vasco, registro turístico (REATE)", name: 'Pisos y habitaciones turísticas registrados', kind: 'points', src: 'dss_vut_registro', year: 'year', color: 1,
+      tip: (d) => [[(d.type === 'Vivienda' ? 'Piso' : 'Habitación') + ' turístico', ''], ['Dado de alta en', String(d.year)], ['Barrio', d.barrio || '—'], ['Superficie', d.m2 ? HS.fmt.num0(d.m2) + ' m²' : '—'], ['Capacidad', d.capacity ? d.capacity + ' personas' : '—']]},
+    {id: 'airbnb', desc: "Cada punto es un anuncio activo en septiembre de 2026, colocado según el año de su primera reseña. El filtro deja solo los anuncios por debajo de un precio por noche y dormitorio.", src: "Inside Airbnb", name: 'Airbnb: anuncios activos hoy, según el año en que empezaron', kind: 'points', src: 'dss_airbnb', year: 'first_review_year', color: 2, th: 'price_per_bedroom', thLabel: 'Precio por noche y dormitorio de como mucho', thUnit: (v) => HS.fmt.num0(v) + ' €', step: 5,
+      tip: (d) => [[d.room_type === 'Entire home/apt' ? 'Piso entero' : d.room_type === 'Private room' ? 'Habitación' : d.room_type, ''], ['Primera reseña', d.first_review_year ? String(d.first_review_year) : '—'], ['Precio', d.price_night ? HS.fmt.num0(d.price_night) + ' € la noche' : '—'], ['Por dormitorio', d.price_per_bedroom ? HS.fmt.num0(d.price_per_bedroom) + ' €' : '—'], ['Estancia mínima', d.minimum_nights + ' noches'], ['Anuncios del mismo anfitrión', String(d.host_listings)]]},
+    {id: 'changes', desc: "Edificios y parcelas públicas destinados a hoteles, residencias de lujo o sedes privadas, con dirección conocida.", src: "Prensa y documentos municipales (ver pestaña Donostia)", name: 'Edificios y suelo público que han cambiado de uso', kind: 'points', src: 'dss_cambios_uso', year: 'year', filter: (d) => d.lon != null, color: 0, big: true,
+      tip: (d) => [[d.name, ''], ['Año', d.year ? String(d.year) : '—'], ['Antes', d.before], ['Ahora', d.after], ['Estado', d.status]]},
+  ];
+  const RAMP = ['#f3e2b3', '#eec27a', '#e49a4f', '#d26a35', '#b13e2a', '#7f1f1f'];
+  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+
+  function render(m) {
+    const {st, ui} = m;
+    const L = LAYERS.find((l) => l.id === st.layer);
+    const geo = dash.data('dss_barrios_geo');
+    const srcIds = L.kind === 'choro' ? L.srcs : [L.src];
+    const srcs = srcIds.map((id) => dash.data(id));
+    ui.box.replaceChildren();
+    if (geo.status !== 'ok' || srcs.some((s) => s.status !== 'ok')) {
+      ui.box.append(mk('p', 'mp-msg', [geo, ...srcs].some((s) => s.status === 'error' || s.status === 'missing') ? 'No se han podido cargar los datos del mapa.' : 'Cargando el mapa…'));
+      return;
+    }
+    const choroRows = L.kind === 'choro' ? L.rows(srcs.map((s) => s.data)) : null;
+    const data = L.kind === 'choro' ? null : srcs[0].data;
+    // time options
+    let times = [];
+    if (L.kind === 'choro') {
+      const seen = new Map();
+      choroRows.forEach((d) => seen.set(d.time, d.order));
+      times = Array.from(seen.entries()).sort((a, b) => a[1] - b[1]).map((x) => x[0]);
+    } else if (L.year) {
+      const ys = data.filter((d) => (!L.filter || L.filter(d)) && d[L.year] != null).map((d) => d[L.year]);
+      if (ys.length) times = d3.range(d3.min(ys), d3.max(ys) + 1);
+    }
+    if (st.lastLayer !== L.id) { st.ti = null; st.th = null; }
+    ui.yw.hidden = times.length < 2;
+    ui.play.hidden = times.length < 2;
+    if (times.length) {
+      if (st.ti == null || st.ti >= times.length) st.ti = times.length - 1;
+      ui.yr.min = 0; ui.yr.max = times.length - 1; ui.yr.step = 1; ui.yr.value = st.ti;
+      ui.yl.textContent = String(times[st.ti]);
+    }
+    const cur = times.length ? times[st.ti] : null;
+    ui.ttl.textContent = L.name + (cur != null ? ' · ' + (L.kind === 'points' ? 'hasta ' : '') + cur : '');
+    ui.dsc.textContent = L.desc + ' Fuente: ' + L.src + '.';
+    // threshold
+    const thVals = L.kind === 'choro' ? choroRows.map((d) => d.value) : L.th ? data.map((d) => d[L.th]).filter((v) => v != null) : [];
+    ui.tw.hidden = !thVals.length;
+    let thMax = Infinity;
+    if (thVals.length) {
+      const sorted = thVals.slice().sort((a, b) => a - b);
+      const thMin = Math.floor(sorted[0] / L.step) * L.step;
+      thMax = Math.ceil((L.kind === 'choro' ? sorted[sorted.length - 1] : d3.quantile(sorted, 0.98)) / L.step) * L.step;
+      if (st.th == null) st.th = thMax;
+      st.th = Math.min(Math.max(st.th, thMin), thMax);
+      ui.th.min = thMin; ui.th.max = thMax; ui.th.step = L.step; ui.th.value = st.th;
+      ui.tk.textContent = L.thLabel + ': ';
+      ui.tl.textContent = st.th >= thMax ? 'sin filtro' : (L.kind === 'choro' ? L.unit(st.th) : L.thUnit(st.th));
+    }
+    ui.sw.hidden = !L.spec;
+    st.lastLayer = L.id;
+
+    // geometry: paths and the projection are pre-computed in the data file
+    const G = geo.data.filter((b) => typeof b.path === 'string' && b.path.length);
+    if (!G.length) { ui.box.append(mk('p', 'mp-msg', 'El mapa de barrios no tiene contornos.')); return; }
+    const P0 = G[0];
+    const VW = +P0.vw, VH = +P0.vh, LON0 = +P0.lon0, LAT1 = +P0.lat1, KX = +P0.kx, SC = +P0.s, PAD = +P0.pad;
+    const pt = (lon, lat) => [PAD + (lon - LON0) * KX * SC, PAD + (LAT1 - lat) * SC];
+    const boxW = Math.max(280, ui.box.clientWidth || 600);
+    const u = VW / boxW;  // viewBox units per screen pixel
+    const w = VW, h = VH;
+    const svg = d3.select(ui.box).append('svg').attr('class', 'mp-svg').attr('viewBox', `0 0 ${VW} ${VH}`).attr('width', '100%').attr('preserveAspectRatio', 'xMidYMid meet').attr('role', 'img').attr('aria-label', 'Mapa de Donostia: ' + L.name + (cur != null ? ', ' + cur : ''));
+    const tip = d3.select(ui.box).append('div').attr('class', 'hs-tip').attr('hidden', '');
+    const show = (e, lines) => {
+      tip.selectAll('*').remove();
+      lines.forEach(([k, v], i) => { const r = tip.append('div'); if (i === 0) { r.append('b').text(k); if (v) r.append('span').text('  ' + v); } else { r.append('span').text(k + '  '); r.append('b').text(v); } });
+      tip.attr('hidden', null);
+      const [mx, my] = d3.pointer(e, ui.box);
+      const tw = tip.node().offsetWidth, th = tip.node().offsetHeight;
+      let x = mx + 12; if (x + tw > ui.box.clientWidth) x = Math.max(0, mx - tw - 12);
+      let y = my - th - 8; if (y < 0) y = my + 14;
+      tip.style('left', x + 'px').style('top', y + 'px');
+    };
+    const hide = () => tip.attr('hidden', '');
+    const code = (b) => +b.code;
+    ui.lg.replaceChildren();
+    if (L.kind === 'choro') {
+      const all = choroRows.map((d) => d.value);
+      const scale = d3.scaleQuantize().domain([d3.min(all), d3.max(all)]).range(RAMP);
+      const rows = new Map(choroRows.filter((d) => d.time === cur).map((d) => [+d.code, d]));
+      svg.append('g').selectAll('path').data(G).join('path').attr('d', (b) => b.path)
+        .style('fill', (b) => { const r = rows.get(code(b)); return r ? scale(r.value) : 'var(--color-panel)'; })
+        .style('fill-opacity', (b) => { const r = rows.get(code(b)); if (!r) return 1; return r.value <= st.th ? 0.92 : 0.12; })
+        .style('stroke', 'var(--color-border-line)').style('stroke-width', 1.2 * u)
+        .on('pointermove', (e, b) => { const r = rows.get(code(b)); show(e, [[b.barrio, ''], [L.name.split(':')[0], r ? L.unit(r.value) : 'sin datos'], ['Año o periodo', String(cur)]]); })
+        .on('pointerleave', hide);
+      const n = Array.from(rows.values()).filter((r) => r.value <= st.th).length;
+      const wrap = mk('div', 'mp-ramp');
+      scale.range().forEach((c) => { const s = mk('span', 'mp-sw'); s.style.background = c; wrap.append(s); });
+      const d = scale.domain();
+      ui.lg.append(mk('span', 'mp-lg-t', L.unit(d[0])), wrap, mk('span', 'mp-lg-t', L.unit(d[1])),
+        mk('span', 'mp-lg-n', st.th >= thMax ? `${rows.size} barrios con datos en ${cur}. Gris: sin datos suficientes.` : `${n} de ${rows.size} barrios por debajo del filtro en ${cur}.`));
+    } else {
+      svg.append('g').selectAll('path').data(G).join('path').attr('d', (b) => b.path)
+        .style('fill', 'var(--color-panel)').style('stroke', 'var(--color-border-line)').style('stroke-width', 1.2 * u)
+        .on('pointermove', (e, b) => show(e, [[b.barrio, '']])).on('pointerleave', hide);
+      let pts = data.filter((d) => d.lon != null && (!L.filter || L.filter(d)));
+      if (L.year && cur != null) pts = pts.filter((d) => d[L.year] != null && d[L.year] <= cur);
+      if (L.th && st.th < thMax) pts = pts.filter((d) => d[L.th] != null && d[L.th] <= st.th);
+      if (L.spec && st.spec) pts = pts.filter((d) => d.specialty_guess === true || d.specialty_guess === 'true');
+      const xy = pts.map((d) => ({d, p: pt(+d.lon, +d.lat)})).filter((o) => o.p[0] >= 0 && o.p[0] <= w && o.p[1] >= 0 && o.p[1] <= h);
+      const col = HS.C(L.color);
+      if (xy.length >= 15 && !L.size && !L.big) {
+        const dens = d3.contourDensity().x((o) => o.p[0]).y((o) => o.p[1]).size([w, h]).bandwidth(18).thresholds(10)(xy);
+        svg.append('g').selectAll('path').data(dens).join('path').attr('d', d3.geoPath())
+          .style('fill', col).style('fill-opacity', (d, i) => 0.05 + i * 0.03).style('stroke', 'none').style('pointer-events', 'none');
+      }
+      const rmax = L.size ? d3.max(xy, (o) => +o.d[L.size]) || 1 : 1;
+      svg.append('g').selectAll('circle').data(xy).join('circle').attr('cx', (o) => o.p[0]).attr('cy', (o) => o.p[1])
+        .attr('r', (o) => u * (L.size ? 3 + 9 * Math.sqrt((+o.d[L.size] || 0) / rmax) : L.big ? 7 : 2.4))
+        .style('fill', col).style('fill-opacity', L.size || L.big ? 0.75 : 0.65).style('stroke', 'var(--color-bg)').style('stroke-width', u * (L.size || L.big ? 1 : 0.4))
+        .on('pointermove', (e, o) => show(e, L.tip(o.d))).on('pointerleave', hide);
+      ui.lg.append(mk('span', 'mp-lg-n', `${HS.fmt.num0(xy.length)} en el mapa` + (cur != null && L.year ? ` hasta ${cur}` : '') + (L.th && st.th < thMax ? ` con precio por dormitorio de como mucho ${L.thUnit(st.th)}` : '') + '.'));
+    }
+    if (boxW > 520) {
+      svg.append('g').selectAll('text').data(G.filter((b) => b.label === true || b.label === 'true')).join('text').attr('class', 'mp-lab')
+        .attr('x', (b) => +b.cx).attr('y', (b) => +b.cy).attr('text-anchor', 'middle').style('font-size', (10 * u) + 'px').style('stroke-width', (3 * u) + 'px').text((b) => b.barrio);
+    }
+  }
+
+  dash.draw('dss_map', {
+    mount(el) {
+      el.replaceChildren();
+      const bar = mk('div', 'mp-ui');
+      const f1 = mk('label', 'mp-f'); f1.append(mk('span', 'mp-k', 'Qué quieres ver'));
+      const sel = mk('select', 'dash-select'); sel.id = 'mp-layer';
+      LAYERS.forEach((l) => sel.append(new Option(l.name, l.id)));
+      f1.append(sel);
+      const yw = mk('label', 'mp-f'); const yk = mk('span', 'mp-k', 'Año: '); const yl = mk('b', 'mp-v', ''); yk.append(yl); yw.append(yk);
+      const yr = mk('input', 'mp-range'); yr.type = 'range'; yr.id = 'mp-year'; yw.append(yr);
+      const tw = mk('label', 'mp-f'); const tk = mk('span', 'mp-k', ''); const tl = mk('b', 'mp-v', ''); tw.append(tk, tl);
+      const th = mk('input', 'mp-range'); th.type = 'range'; th.id = 'mp-th'; tw.append(th);
+      const sw = mk('label', 'mp-f mp-chk'); const cb = mk('input'); cb.type = 'checkbox'; cb.id = 'mp-spec'; sw.append(cb, mk('span', null, 'Solo de especialidad'));
+      const play = mk('button', 'mp-play', 'Ver evolución'); play.type = 'button';
+      bar.append(f1, yw, tw, sw, play);
+      const head = mk('div', 'mp-head'); const ttl = mk('h3', 'mp-title', ''); const dsc = mk('p', 'mp-desc', ''); head.append(ttl, dsc);
+      const box = mk('div', 'mp-box');
+      const lg = mk('div', 'mp-legend');
+      el.append(bar, head, box, lg);
+      const m = {st: {layer: LAYERS[0].id, ti: null, th: null, spec: false, lastLayer: null}, ui: {sel, yw, yr, yl, tw, tk, th, tl, sw, cb, box, lg, play, ttl, dsc}, timer: null};
+      const stop = () => { if (m.timer) { clearInterval(m.timer); m.timer = null; play.textContent = 'Ver evolución'; } };
+      sel.addEventListener('change', () => { stop(); m.st.layer = sel.value; render(m); });
+      yr.addEventListener('input', () => { m.st.ti = +yr.value; render(m); });
+      th.addEventListener('input', () => { m.st.th = +th.value; render(m); });
+      cb.addEventListener('change', () => { m.st.spec = cb.checked; render(m); });
+      play.addEventListener('click', () => {
+        if (m.timer) { stop(); return; }
+        const max = +yr.max; if (!(max > 0)) return;
+        m.st.ti = 0; render(m); play.textContent = 'Parar';
+        m.timer = setInterval(() => { if (m.st.ti >= +yr.max) { stop(); return; } m.st.ti += 1; render(m); }, 900);
+      });
+      return m;
+    },
+    update(el, m) { render(m); },
+    unmount(el, m) { if (m && m.timer) clearInterval(m.timer); },
+  });
+})();
+
+/* Pestañas */
+(() => {
+  const tabs = Array.from(document.querySelectorAll('.hs-tab'));
+  const panels = Array.from(document.querySelectorAll('.hs-panel'));
+  if (!panels.length) return;
+  let current = null;
+  const show = (id, link) => {
+    if (!panels.some((p) => p.id === id)) id = panels[0].id;
+    current = id;
+    panels.forEach((p) => { p.hidden = p.id !== id; });
+    tabs.forEach((t) => { t.setAttribute('aria-selected', String(t.dataset.tab === id)); t.tabIndex = t.dataset.tab === id ? 0 : -1; });
+    if (link) dash.setLink(id);
+  };
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => show(t.dataset.tab, true));
+    t.addEventListener('keydown', (e) => {
+      if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+      const n = tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
+      n.focus(); show(n.dataset.tab, true);
+    });
+  });
+  show((location.hash || '').slice(1), false);
+  window.addEventListener('beforeprint', () => { panels.forEach((p) => { p.hidden = false; }); });
+  window.addEventListener('afterprint', () => { show(current, false); });
+})();
+</script>
+
+</body>
+</html>
