@@ -40,7 +40,7 @@
   * { box-sizing: border-box; }
   html { -webkit-text-size-adjust: 100%; }
   body { margin: 0; background: var(--color-bg); color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); line-height: 1.5;
-    padding: 24px max(16px, env(safe-area-inset-right, 0px)) 48px max(16px, env(safe-area-inset-left, 0px)); }
+    padding: 24px max(clamp(16px, 3vw, 48px), env(safe-area-inset-right, 0px)) 48px max(clamp(16px, 3vw, 48px), env(safe-area-inset-left, 0px)); }
   img, svg { max-width: 100%; }
   [hidden] { display: none !important; }
   a { color: inherit; }
@@ -50,7 +50,7 @@
   .hs-chart:has(svg) { min-height: 0; }
   .skip { position: absolute; left: -9999px; top: 8px; background: #f39a1e; color: #1c2a55; padding: 8px 12px; border-radius: 3px; z-index: 10; }
   .skip:focus { left: 16px; }
-  .site-foot { max-width: 980px; margin: 40px auto 0; padding-top: 18px; border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 8px; }
+  .site-foot { max-width: none; margin: 40px 0 0; padding-top: 18px; border-top: 1px solid var(--color-border-line); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); display: flex; flex-direction: column; gap: 8px; }
   .site-foot p { margin: 0; max-width: 80ch; }
   @media print { body { padding: 0; } .hs-panel[hidden] { display: block !important; } .skip { display: none; } }
 </style>
@@ -60,7 +60,7 @@
 <script src="datos/hoteles.js"></script>
 <script src="js/dash.js"></script>
 <style>
-  .hs { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
+  .hs { max-width: none; margin: 0; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
   .hs-head { display: flex; flex-direction: column; gap: var(--cds-gap-sm); padding-block: var(--cds-pad-md) 0; }
   .hs-hero { container-type: inline-size; --poster-blue: #4a5e9b; --poster-cream: #f4eedf; --poster-orange: #f7ab45; position: relative; overflow: hidden; border-radius: var(--cds-radius); padding: clamp(24px, 5vw, 48px) clamp(18px, 5vw, 48px);
     background-color: var(--poster-blue);
@@ -164,7 +164,7 @@
   .mp-play:hover { border-color: var(--color-fg-muted); }
   .mp-play:focus-visible, .mp-range:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
   .mp-box { position: relative; width: 100%; min-height: 340px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); overflow: hidden; background: var(--color-bg); }
-  .mp-svg { display: block; overflow: hidden; }
+  .mp-svg { display: block; overflow: hidden; max-height: 80vh; }
   .mp-svg .mp-lab { font-size: 10px; fill: var(--color-fg-muted); pointer-events: none; font-family: var(--font-anthropic-sans); paint-order: stroke; stroke: var(--color-bg); stroke-width: 3px; }
   .mp-legend { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; }
   .mp-ramp { display: inline-flex; }
