@@ -9,10 +9,12 @@
 <meta property="og:description" content="Datos sobre la vivienda en Donostia y España, con mapa por barrios y fuentes originales.">
 <meta property="og:type" content="website">
 <meta name="theme-color" content="#4a5e9b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Source+Serif+4:opsz,wght@8..60,400;8..60,800&display=swap">
 <style>
+  /* Tipografías incluidas en la carpeta fonts/ (Inter y Source Serif 4, licencia SIL Open Font License) */
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/inter-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Inter'; font-style: normal; font-weight: 400 700; font-display: swap; src: url(fonts/inter-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+  @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/source-serif-4-latin-ext.woff2) format('woff2'); unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+  @font-face { font-family: 'Source Serif 4'; font-style: normal; font-weight: 400 800; font-display: swap; src: url(fonts/source-serif-4-latin.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
   /* Paleta del cartel «Etxegabetzea gelditu dezagun» y tamaños base (antes los ponía claude.ai) */
   :root {
     --color-bg: #f4eedf; --color-panel: #fbf7ee; --color-fg: #1c2a55; --color-fg-muted: #5b6488; --color-border-line: #e2d8c2;
@@ -55,6 +57,7 @@
 <script src="js/d3.v7.8.5.min.js"></script>
 <script src="datos/espana.js"></script>
 <script src="datos/donostia.js"></script>
+<script src="datos/hoteles.js"></script>
 <script src="js/dash.js"></script>
 <style>
   .hs { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
@@ -169,6 +172,57 @@
   .hs-foot-in summary { cursor: pointer; font-weight: var(--cds-font-weight-medium); }
   @media print { .hs-tabs { display: none; } .hs-panel + .hs-panel { break-before: page; } }
   @media (max-width: 520px) { .hs-time { grid-template-columns: 1fr; } }
+  .pr-sub { display: inline-flex; gap: 0; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 3px; background: var(--color-panel); align-self: flex-start; }
+  .pr-sub-b { appearance: none; font: inherit; font-weight: var(--cds-font-weight-medium); border: 0; background: none; color: var(--color-fg-muted); padding: 8px 18px; border-radius: 999px; cursor: pointer; }
+  .pr-sub-b[aria-selected="true"] { background: var(--color-fg); color: var(--color-bg); }
+  .pr-tpl { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: var(--cds-gap-sm); }
+  .pr-tpl-b { appearance: none; font: inherit; text-align: left; display: flex; flex-direction: column; gap: 2px; background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 10px 12px; cursor: pointer; }
+  .pr-tpl-b span { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pr-tpl-b[aria-pressed="true"] { border-color: #f39a1e; box-shadow: inset 0 0 0 1px #f39a1e; }
+  .pr { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--cds-gap-xl); align-items: start; }
+  .pr-form { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+  .pr-fs { border: 0; border-top: 1px solid var(--color-border-line); margin: 0; padding: var(--cds-pad-md) 0 0; display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .pr-fs legend { font-weight: var(--cds-font-weight-medium); padding: 0 8px 0 0; }
+  .pr-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--cds-gap-md); }
+  .pr-row3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--cds-gap-md); }
+  .pr-f { display: flex; flex-direction: column; gap: var(--cds-gap-xs); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); min-width: 0; }
+  .pr-f .dash-select { width: 100%; }
+  .pr-chk { display: flex; gap: 8px; align-items: center; font-size: var(--cds-font-size-body); }
+  .pr-chk input { accent-color: #f39a1e; width: 18px; height: 18px; }
+  .pr-in { font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg); background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 8px 10px; width: 100%; resize: vertical; }
+  .pr-in:focus-visible { outline: 2px solid #f39a1e; outline-offset: 2px; }
+  .pr-file { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); max-width: 100%; }
+  .pr-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .pr-btn { appearance: none; font: inherit; font-weight: var(--cds-font-weight-medium); background: #f39a1e; color: #1c2a55; border: 0; border-radius: var(--cds-radius); padding: 10px 16px; cursor: pointer; }
+  .pr-btn:hover { filter: brightness(1.05); }
+  .pr-btn-2 { background: var(--color-panel); color: var(--color-fg); border: 1px solid var(--color-border-line); }
+  .pr-btn-s { align-self: flex-start; padding: 6px 12px; font-size: var(--cds-font-size-caption); }
+  .pr-link { appearance: none; border: 0; background: none; padding: 0; font: inherit; color: var(--color-fg); text-decoration: underline; cursor: pointer; }
+  .pr-ok { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .pr-prev { position: sticky; top: 12px; display: flex; flex-direction: column; gap: var(--cds-gap-sm); align-items: stretch; }
+  .pr-stage { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .pr-stage canvas { display: block; width: auto; height: auto; max-width: calc(100% - 64px); max-height: 68vh; box-shadow: 0 4px 18px rgba(28, 42, 85, .2); border-radius: 2px; }
+  .pr-nav { appearance: none; font: inherit; font-size: 26px; line-height: 1; width: 26px; height: 44px; border: 0; background: none; color: var(--color-fg); cursor: pointer; }
+  .pr-nav:disabled { visibility: hidden; }
+  #pr-tam { text-align: center; }
+  .pr-thumbs { display: flex; gap: 6px; overflow-x: auto; justify-content: center; padding-bottom: 4px; }
+  .pr-thumbs:empty { display: none; }
+  .pr-thumbs canvas { height: 72px; width: auto; border: 2px solid transparent; border-radius: 2px; cursor: pointer; flex: none; }
+  .pr-thumbs canvas[aria-current="true"] { border-color: #f39a1e; }
+  .pr-edit, .pr-guardar { display: flex; flex-direction: column; gap: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
+  .pr-guardar { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); background: var(--color-panel); }
+  #pr-edit-tools, #pr-sel-props, #pr-sel-texto-props { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+  #pr-edit-tools[hidden], #pr-sel-props[hidden], #pr-sel-texto-props[hidden] { display: none !important; }
+  #pr-sel-nombre { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .pr-color { width: 100%; height: 38px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); padding: 2px; }
+  .pr-mis-wrap { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+  .pr-mis-t { margin: 0; font-weight: var(--cds-font-weight-medium); }
+  .pr-mis-t span { font-weight: 400; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .pr-mis-i { display: flex; flex-direction: column; gap: 4px; }
+  .pr-mis-i .pr-tpl-b { flex: 1; }
+  .pr-mis-acc { display: flex; gap: 12px; font-size: var(--cds-font-size-caption); padding-left: 4px; }
+  @media (max-width: 760px) { .pr { grid-template-columns: 1fr; } .pr-prev { position: static; order: -1; } .pr-row3 { grid-template-columns: 1fr 1fr; } }
+  @media print { #propa { display: none !important; } }
 </style>
 </head>
 <body>
@@ -185,6 +239,7 @@
       <button type="button" class="hs-tab" role="tab" data-tab="donostia" aria-controls="donostia" aria-selected="false">Donostia</button>
       <button type="button" class="hs-tab" role="tab" data-tab="mapa" aria-controls="mapa" aria-selected="false">Mapa de Donostia</button>
       <button type="button" class="hs-tab" role="tab" data-tab="fuentes" aria-controls="fuentes" aria-selected="false">Fuentes útiles</button>
+      <button type="button" class="hs-tab" role="tab" data-tab="propa" aria-controls="propa" aria-selected="false">Propa</button>
     </nav>
   </header>
 
@@ -194,22 +249,22 @@
       <p class="hs-srcline">Fuente: <a href="https://www.ine.es/jaxiT3/Tabla.htm?t=80270" target="_blank" rel="noopener">INE, Índice de Precios de Vivienda</a>.</p>
 
       <section class="hs-tiles" id="headline" aria-label="Cifras principales">
-        <div class="hs-tile">
+        <div class="hs-tile" data-eu="Etxebizitzaren prezioaren igoera urtebetean">
           <div class="hs-tile-k">Subida del precio de la vivienda en un año</div>
           <div class="hs-tile-v" data-draw="num" data-source="hp_summary" data-field="yoy_pct" data-row="0" data-fmt="pct1">—</div>
           <div class="hs-tile-n">Del 2.º trimestre de 2025 al 2.º trimestre de 2026 (INE)</div>
         </div>
-        <div class="hs-tile">
+        <div class="hs-tile" data-eu="Amaitutako etxebizitzak, etxeko berri bakoitzeko">
           <div class="hs-tile-k">Viviendas terminadas por cada hogar nuevo</div>
           <div class="hs-tile-v" data-draw="num" data-source="supply_gap" data-field="homes_per_household" data-row="0" data-fmt="dec2">—</div>
           <div class="hs-tile-n">2025 (Banco de España)</div>
         </div>
-        <div class="hs-tile">
+        <div class="hs-tile" data-eu="Diru-sarreren % 40 baino gehiago etxebizitzan gastatzen duten maizterrak" data-fuente="Eurostat">
           <div class="hs-tile-k">Inquilinos que gastan más del 40 % de sus ingresos en vivienda</div>
           <div class="hs-tile-v" data-draw="num" data-source="eurostat_overburden_by_tenure" data-field="overburden_pct" data-where="country=Spain&amp;year=2025&amp;tenure=RENT_MKT" data-fmt="pct1">—</div>
           <div class="hs-tile-n">Alquiler a precio de mercado, 2025. Media de la UE: <span data-draw="num" data-source="eurostat_overburden_by_tenure" data-field="overburden_pct" data-where="country=EU-27&amp;year=2025&amp;tenure=RENT_MKT" data-fmt="pct1">—</span> (Eurostat)</div>
         </div>
-        <div class="hs-tile">
+        <div class="hs-tile" data-eu="Gazteek gurasoen etxetik alde egiteko batez besteko adina" data-fuente="Eurostat">
           <div class="hs-tile-k">Edad media a la que los jóvenes se van de casa</div>
           <div class="hs-tile-v" data-draw="num" data-source="eurostat_age_leaving_home" data-field="age" data-where="country=Spain&amp;year=2025" data-fmt="dec1">—</div>
           <div class="hs-tile-n">España, 2025. Media de la UE: <span data-draw="num" data-source="eurostat_age_leaving_home" data-field="age" data-where="country=EU-27&amp;year=2025" data-fmt="dec1">—</span> (Eurostat)</div>
@@ -286,32 +341,32 @@
         <div class="hs-sec-tag"><i>1</i> · Indicadores principales</div>
         <h2 class="hs-h2">Seis cifras sobre el acceso a la vivienda</h2>
         <div class="hs-tiles hs-tiles-wide">
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Urtebeteko alokairuaren kostua, urteko soldatarekin alderatuta" data-fuente="Gobierno Vasco (EMAL) e INE (Encuesta de Estructura Salarial)">
             <div class="hs-tile-k">Lo que cuesta un año de alquiler, comparado con el salario anual</div>
             <div class="hs-tile-v" data-draw="num" data-source="dss_resumen" data-field="rent_vs_salary_last" data-row="0" data-fmt="pct0">—</div>
             <div class="hs-tile-n">2024: un contrato nuevo en Donostia frente al salario bruto del trabajador mediano de Euskadi. En 2016 era el <span data-draw="num" data-source="dss_resumen" data-field="rent_vs_salary_first" data-row="0" data-fmt="pct0">—</span>.</div>
           </div>
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Gurasoen etxetik kanpo bizi diren 18-34 urteko gazteak" data-fuente="Observatorio Vasco de la Juventud">
             <div class="hs-tile-k">Jóvenes de 18 a 34 años que viven fuera de casa de sus padres</div>
             <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=emancipacion_tasa" data-fmt="pct1">—</div>
             <div class="hs-tile-n">Euskadi, 2024. Son <span data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=emancipacion_caida" data-fmt="dec1">—</span> puntos menos que en 2015.</div>
           </div>
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Urtebetean sinatutako alokairu-kontratu berriak" data-fuente="Gobierno Vasco (EMAL)">
             <div class="hs-tile-k">Contratos de alquiler nuevos firmados en un año</div>
             <div class="hs-tile-v" data-draw="num" data-source="dss_resumen" data-field="contracts_change_pct" data-row="0" data-fmt="spct0">—</div>
             <div class="hs-tile-n">Donostia: 2025 comparado con 2021.</div>
           </div>
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Aldi baterako alokairu-iragarkiak, bizitzeko alokairuko 100 iragarkiko" data-fuente="Ministerio de Consumo e IFS-CSIC">
             <div class="hs-tile-k">Anuncios de alquiler de temporada por cada 100 de alquiler para vivir</div>
             <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=temp_por_100" data-fmt="int">—</div>
             <div class="hs-tile-n">Donostia, marzo a septiembre de 2026. Es la cifra más alta de las 53 capitales de provincia.</div>
           </div>
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Batez besteko etxeko batek 70 m²-ko pisua ordaintzeko behar dituen diru-sarreren urteak" data-fuente="Gobierno Vasco y Colegio de Registradores (precios); Eustat (renta)">
             <div class="hs-tile-k">Años de ingresos de un hogar medio para pagar un piso de 70 m²</div>
             <div class="hs-tile-v"><span data-draw="num" data-source="dss_resumen" data-field="buy_years_family" data-row="0" data-fmt="dec1">—</span> años</div>
             <div class="hs-tile-n">Precio de venta de 2025 y renta disponible del hogar de 2024, sin gastar en nada más.</div>
           </div>
-          <div class="hs-tile">
+          <div class="hs-tile" data-eu="Babes ofizialeko etxebizitza baten zain dauden pertsonak edo etxekoak" data-fuente="Gobierno Vasco, Etxebide">
             <div class="hs-tile-k">Personas u hogares esperando una vivienda protegida</div>
             <div class="hs-tile-v" data-draw="num" data-source="dss_referencia" data-field="value" data-where="id=etxebide_donostia" data-fmt="int">—</div>
             <div class="hs-tile-n">Inscritos en Etxebide en Donostia, 1 de enero de 2026.</div>
@@ -619,6 +674,199 @@
           <a class="hs-src" href="https://www.newtral.es/" target="_blank" rel="noopener"><span class="hs-src-name">Newtral</span><span class="hs-src-desc">Verificación de datos y declaraciones públicas.</span></a>
         </div>
       </section>
+    </div>
+  </div>
+
+  <div class="hs-panel" id="propa" role="tabpanel" aria-label="Propa" hidden>
+    <div class="hs-panel-in">
+      <p class="hs-lede" lang="es">Crea carteles y posts para redes con los datos de esta web. Elige dónde lo vas a usar y una plantilla, cambia lo que quieras y descarga las imágenes. Antes de publicar, comprueba las cifras en la fuente original.</p>
+      <div class="pr-sub" role="tablist" aria-label="Tipo de pieza">
+        <button type="button" class="pr-sub-b" role="tab" data-medio="insta" aria-selected="true">Instagram</button>
+        <button type="button" class="pr-sub-b" role="tab" data-medio="cartel" aria-selected="false">Carteles</button>
+      </div>
+      <div class="pr-tpl" id="pr-plantillas" role="radiogroup" aria-label="Plantilla">
+        <button type="button" class="pr-tpl-b" data-plantilla="dato" aria-pressed="true"><b>Dato</b><span>Una cifra de la web</span></button>
+        <button type="button" class="pr-tpl-b" data-plantilla="mapa" aria-pressed="false"><b>Mapa por etapas</b><span>Pisos turísticos y hoteles</span></button>
+        <button type="button" class="pr-tpl-b" data-plantilla="antes" aria-pressed="false"><b>Antes y ahora</b><span>Dos cifras comparadas</span></button>
+        <button type="button" class="pr-tpl-b" data-plantilla="barrio" aria-pressed="false"><b>Barrio</b><span>Cuatro cifras de un barrio</span></button>
+        <button type="button" class="pr-tpl-b" data-plantilla="lema" aria-pressed="false"><b>Lema</b><span>Solo texto, con foto opcional</span></button>
+      </div>
+      <div class="pr-mis-wrap" id="pr-mis-wrap" hidden>
+        <p class="pr-mis-t">Mis plantillas <span>(guardadas en este navegador)</span></p>
+        <div class="pr-tpl" id="pr-mis"></div>
+      </div>
+      <div class="pr">
+        <form class="pr-form" id="pr-form" onsubmit="return false">
+          <fieldset class="pr-fs">
+            <legend>Formato</legend>
+            <div class="pr-row3">
+              <label class="pr-f"><span>Tamaño</span><select class="dash-select" id="pr-formato"></select></label>
+              <label class="pr-f"><span>Colores</span><select class="dash-select" id="pr-tema">
+                <option value="azul">Azul</option><option value="crema">Crema</option><option value="naranja">Naranja</option><option value="noche">Noche</option>
+              </select></label>
+              <label class="pr-f"><span>Idioma</span><select class="dash-select" id="pr-idioma">
+                <option value="es">Castellano</option><option value="eu">Euskara</option>
+              </select></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="pr-fs" data-solo="dato">
+            <legend>Dato</legend>
+            <label class="pr-f"><span>Cifra de la web</span><select class="dash-select" id="pr-dato"></select></label>
+            <label class="pr-f"><span>Cifra</span><input class="pr-in" id="pr-cifra"></label>
+          </fieldset>
+
+          <fieldset class="pr-fs" data-solo="antes">
+            <legend>Antes y ahora</legend>
+            <label class="pr-f"><span>Comparación</span><select class="dash-select" id="pr-antes-preset"></select></label>
+            <div class="pr-row">
+              <label class="pr-f"><span>Antes: cuándo</span><input class="pr-in" id="pr-a-etiq"></label>
+              <label class="pr-f"><span>Antes: cifra</span><input class="pr-in" id="pr-a-cifra"></label>
+              <label class="pr-f"><span>Ahora: cuándo</span><input class="pr-in" id="pr-b-etiq"></label>
+              <label class="pr-f"><span>Ahora: cifra</span><input class="pr-in" id="pr-b-cifra"></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="pr-fs" data-solo="barrio">
+            <legend>Barrio</legend>
+            <label class="pr-f"><span>Barrio</span><select class="dash-select" id="pr-barrio"></select></label>
+          </fieldset>
+
+          <fieldset class="pr-fs" data-solo="mapa">
+            <legend>Mapa</legend>
+            <label class="pr-f"><span>Qué se ve en el mapa</span><select class="dash-select" id="pr-capa">
+              <option value="reg">Registro vasco: pisos y habitaciones turísticas</option>
+              <option value="regPiso">Registro vasco: solo pisos</option>
+              <option value="regHab">Registro vasco: solo habitaciones</option>
+              <option value="airbnb">Airbnb: todos los anuncios</option>
+              <option value="airbnbHab">Airbnb: solo habitaciones</option>
+            </select></label>
+            <div class="pr-row">
+              <label class="pr-f"><span>Número de etapas</span><select class="dash-select" id="pr-etapas">
+                <option value="2">2</option><option value="3" selected>3</option><option value="4">4</option>
+              </select></label>
+              <label class="pr-f"><span>Años de cada etapa</span><input class="pr-in" id="pr-anios" inputmode="numeric"></label>
+            </div>
+            <label class="pr-f"><span>Hoteles (una estrella por hotel, más grande cuantas más estrellas tiene)</span><select class="dash-select" id="pr-hoteles">
+              <option value="hoteles">Hoteles</option>
+              <option value="todos">Hoteles, pensiones y apartamentos turísticos</option>
+              <option value="no">No mostrar</option>
+            </select></label>
+            <label class="pr-chk"><input type="checkbox" id="pr-portada" checked> <span>Portada con título</span></label>
+            <label class="pr-chk"><input type="checkbox" id="pr-plot" checked> <span>Gráfico de la evolución</span></label>
+          </fieldset>
+
+          <fieldset class="pr-fs">
+            <legend>Textos</legend>
+            <label class="pr-f"><span>Antetítulo</span><input class="pr-in" id="pr-kicker"></label>
+            <label class="pr-f"><span>Texto principal</span><textarea class="pr-in" id="pr-titulo" rows="2"></textarea></label>
+            <label class="pr-f"><span>Detalle</span><textarea class="pr-in" id="pr-detalle" rows="2"></textarea></label>
+            <label class="pr-f"><span>Fuente (opcional; con el QR se puede consultar en la web)</span><input class="pr-in" id="pr-fuente"></label>
+            <label class="pr-f"><span>Pie</span><input class="pr-in" id="pr-pie" value="Etxebizitzaren arazoa"></label>
+          </fieldset>
+
+          <fieldset class="pr-fs">
+            <legend>Firma</legend>
+            <label class="pr-chk"><input type="checkbox" id="pr-firma" checked> <span>Contactos y logotipos al pie (en un carrusel, solo en la primera imagen)</span></label>
+            <label class="pr-f"><span>Versión</span><select class="dash-select" id="pr-firma-modo">
+              <option value="auto">Automática según los colores</option><option value="clara">Clara (blanca)</option><option value="oscura">Oscura (azul marino)</option>
+            </select></label>
+            <div class="pr-row">
+              <label class="pr-f"><span>Teléfono</span><input class="pr-in" id="pr-c-tel" value="632 570 356"></label>
+              <label class="pr-f"><span>X</span><input class="pr-in" id="pr-c-x" value="@kontseilua_Don"></label>
+              <label class="pr-f"><span>Instagram</span><input class="pr-in" id="pr-c-ig" value="@kontseilua_donostia"></label>
+              <label class="pr-f"><span>Correo</span><input class="pr-in" id="pr-c-mail" value="esindikatua.donostia@gmail.com"></label>
+            </div>
+          </fieldset>
+
+          <fieldset class="pr-fs">
+            <legend>Extras</legend>
+            <label class="pr-chk"><input type="checkbox" id="pr-qr" checked> <span>Código QR a la web</span></label>
+            <label class="pr-f"><span>Dirección del QR</span><input class="pr-in" id="pr-url" value="https://mariandbt.github.io/etxebi/"></label>
+            <label class="pr-chk" data-solo-medio="insta"><input type="checkbox" id="pr-final" checked> <span>Última imagen del carrusel con la web y el QR</span></label>
+            <div class="pr-row">
+              <label class="pr-f"><span>Logotipo (PNG o SVG)</span><input type="file" class="pr-file" id="pr-logo" accept="image/*"></label>
+              <label class="pr-f" data-solo="lema dato"><span>Foto de fondo</span><input type="file" class="pr-file" id="pr-fondo" accept="image/*"></label>
+            </div>
+            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-quitar-img">Quitar logotipo y foto</button>
+            <label class="pr-chk" data-solo-formato="story"><input type="checkbox" id="pr-zonas" checked> <span>Ver en la vista previa las zonas que tapa Instagram (no salen en la imagen)</span></label>
+          </fieldset>
+        </form>
+
+        <div class="pr-prev">
+          <div class="pr-stage">
+            <button type="button" class="pr-nav" id="pr-ant" aria-label="Imagen anterior">‹</button>
+            <canvas id="pr-canvas" role="img" aria-label="Vista previa"></canvas>
+            <button type="button" class="pr-nav" id="pr-sig" aria-label="Imagen siguiente">›</button>
+          </div>
+          <p class="hs-srcline" id="pr-tam"></p>
+          <div class="pr-thumbs" id="pr-thumbs"></div>
+          <div class="pr-actions">
+            <button type="button" class="pr-btn" id="pr-descargar">Descargar imagen</button>
+            <button type="button" class="pr-btn" id="pr-descargar-todo">Descargar todas</button>
+            <button type="button" class="pr-btn pr-btn-2" id="pr-pptx">Descargar editable (PowerPoint)</button>
+            <button type="button" class="pr-btn pr-btn-2" id="pr-enlace">Copiar enlace a este diseño</button>
+          </div>
+          <p class="hs-srcline">El archivo de PowerPoint se abre y se edita en PowerPoint, Google Slides, Canva, LibreOffice o Keynote: los textos siguen siendo texto; mapas, gráficos, QR y logotipos van como imagen.</p>
+
+          <div class="pr-edit">
+            <label class="pr-chk" id="pr-editar-w"><input type="checkbox" id="pr-editar"> <span><b>Editar el diseño</b>: mover, cambiar el tamaño, ocultar y añadir textos</span></label>
+            <p class="hs-srcline" id="pr-edit-nota" hidden>En el móvil solo se pueden cambiar los textos. Para mover elementos y cambiar su tamaño, usa un ordenador.</p>
+            <div id="pr-edit-tools" hidden>
+              <div class="pr-actions">
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-add-texto">Añadir cuadro de texto</button>
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-deshacer">Deshacer</button>
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-mostrar">Mostrar ocultos</button>
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-restablecer">Volver a la plantilla</button>
+              </div>
+              <p class="hs-srcline" id="pr-sel-nombre"></p>
+              <div id="pr-sel-props" hidden>
+                <label class="pr-f" id="pr-sel-texto-w"><span>Texto</span><textarea class="pr-in" id="pr-sel-texto" rows="2"></textarea></label>
+                <div id="pr-sel-texto-props">
+                  <div class="pr-row3">
+                    <label class="pr-f"><span>Letra</span><select class="dash-select" id="pr-sel-letra"><option value="serif">Serif (títulos)</option><option value="sans">Sans (texto)</option></select></label>
+                    <label class="pr-f"><span>Grosor</span><select class="dash-select" id="pr-sel-grosor"><option value="400">Normal</option><option value="600">Seminegrita</option><option value="700">Negrita</option><option value="800">Extra</option></select></label>
+                    <label class="pr-f"><span>Tamaño máximo (px)</span><input class="pr-in" type="number" min="6" step="1" id="pr-sel-tam"></label>
+                    <label class="pr-f"><span>Alineación</span><select class="dash-select" id="pr-sel-alin"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></label>
+                    <label class="pr-f"><span>Color</span><select class="dash-select" id="pr-sel-color"><option value="fg">Texto</option><option value="accent">Destacado</option><option value="muted">Suave</option><option value="otro">Otro…</option></select></label>
+                    <label class="pr-f"><span>&nbsp;</span><input type="color" class="pr-color" id="pr-sel-color2" value="#f7ab45" hidden></label>
+                  </div>
+                  <label class="pr-chk"><input type="checkbox" id="pr-sel-mayus"> <span>Mayúsculas</span></label>
+                </div>
+                <div class="pr-actions">
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-centrar">Centrar en horizontal</button>
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-ocultar">Ocultar</button>
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-reset">Deshacer cambios de este elemento</button>
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-borrar">Eliminar</button>
+                </div>
+              </div>
+              <p class="hs-srcline">Atajos: flechas para mover (con Mayúsculas, más rápido), Supr para ocultar, Esc para soltar. Los cambios no se guardan en ningún sitio: se pierden al recargar la página.</p>
+            </div>
+          </div>
+
+          <div class="pr-actions">
+            <button type="button" class="pr-btn pr-btn-2" id="pr-guardar">Guardar plantilla</button>
+            <button type="button" class="pr-btn pr-btn-2" id="pr-importar">Importar plantilla</button>
+            <input type="file" id="pr-importar-file" accept=".json,application/json" hidden>
+          </div>
+          <div class="pr-guardar" id="pr-guardar-form" hidden>
+            <label class="pr-f"><span>Nombre</span><input class="pr-in" id="pr-g-nombre" maxlength="60"></label>
+            <label class="pr-f"><span>Descripción</span><textarea class="pr-in" id="pr-g-desc" rows="2" maxlength="200"></textarea></label>
+            <p class="hs-srcline">Se guarda en este navegador, con los textos, los colores y los cambios de diseño (no el logotipo ni la foto). Para pasársela a otra persona, usa «Exportar» en la lista de «Mis plantillas».</p>
+            <div class="pr-actions">
+              <button type="button" class="pr-btn" id="pr-g-ok">Guardar</button>
+              <button type="button" class="pr-btn pr-btn-2" id="pr-g-cancelar">Cancelar</button>
+            </div>
+          </div>
+          <label class="pr-f pr-wide"><span>Texto para acompañar el post <button type="button" class="pr-link" id="pr-regen">rehacer</button></span><textarea class="pr-in" id="pr-caption" rows="6"></textarea></label>
+          <label class="pr-f pr-wide"><span>Texto alternativo (para personas que no ven la imagen; en Instagram: Configuración avanzada → Accesibilidad)</span><textarea class="pr-in" id="pr-alt" rows="3" readonly></textarea></label>
+          <div class="pr-actions">
+            <button type="button" class="pr-btn pr-btn-2" id="pr-copiar">Copiar texto del post</button>
+            <button type="button" class="pr-btn pr-btn-2" id="pr-copiar-alt">Copiar texto alternativo</button>
+            <span class="pr-ok" id="pr-ok" aria-live="polite"></span>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -1434,11 +1682,15 @@ dash.draw('dss_policy', (el) => {
       n.focus(); show(n.dataset.tab, true);
     });
   });
-  show((location.hash || '').slice(1), false);
+  show((location.hash || '').slice(1).split('?')[0], false);
   window.addEventListener('beforeprint', () => { panels.forEach((p) => { p.hidden = false; }); });
   window.addEventListener('afterprint', () => { show(current, false); });
 })();
 </script>
+
+<script src="js/qrcode.js"></script>
+<script src="js/firma-iconos.js"></script>
+<script src="js/propa.js"></script>
 
 </body>
 </html>

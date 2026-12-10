@@ -7,12 +7,17 @@ Web estática (sin servidor ni base de datos) sobre la problemática de la vivie
 - `index.html`: la página (textos, diseño y código de los gráficos).
 - `js/dash.js`: pequeño motor que carga los datos y dibuja los gráficos y el mapa.
 - `js/d3.v7.8.5.min.js`: librería de gráficos d3 (incluida para que la web funcione sin conexión a otros servidores).
+- `js/propa.js`: la pestaña «Propa», que genera carteles y posts de Instagram. `js/qrcode.js` dibuja los códigos QR y `js/pptxgen.bundle.js` crea el archivo de PowerPoint editable (solo se carga al pulsar ese botón).
+- `img/firma/`: los iconos de Kontseilu Sozialista y Etxebizitza Sindikatua en vectores (`bandera.svg`, `llave.svg`) y la firma con los dos logotipos en versión clara y oscura. `js/firma-iconos.js` es la copia que usa Propa. Se vectorizaron a partir de los carteles de `img/carteles`: si hay logotipos originales en SVG, conviene sustituirlos.
+- `fonts/`: las tipografías Inter y Source Serif 4, incluidas para que la web y las imágenes de Propa se vean igual sin conexión.
+- `datos/hoteles_donostia.csv`: listado de hoteles, pensiones y apartamentos turísticos de Donostia (Open Data Euskadi), con columnas vacías para apuntar el año de apertura. `datos/hoteles.js` es la versión que lee la web.
+- `herramientas/`: scripts de apoyo (ver «Cómo hacer cambios»).
 - `datos/espana.js` y `datos/donostia.js`: los datos que usa la página.
 - `datos/espana.json` y `datos/donostia.json`: los mismos datos, para descargar. Dentro, el apartado `meta` contiene el código con el que se prepararon.
 
 ## Verla en tu ordenador
 
-Haz doble clic en `index.html`. Se abre en el navegador; no hace falta conexión, salvo para cargar las tipografías (Inter y Source Serif 4, de Google Fonts). Sin conexión se usan las del sistema.
+Haz doble clic en `index.html`. Se abre en el navegador y no hace falta conexión.
 
 ## Publicarla en internet (gratis)
 
@@ -41,7 +46,16 @@ Puedes comprar un dominio (por ejemplo, un `.eus`) en un registrador y conectarl
 - **Textos:** abre `index.html` con un editor de texto (por ejemplo, el Editor de texto de Ubuntu o VS Code) y cambia las frases. Las cifras aparecen como `—` dentro de etiquetas con `data-draw="num"`: no las cambies a mano, se rellenan solas desde los datos.
 - **Colores, tipografía y tamaños:** al principio de `index.html` hay un bloque `:root { ... }` con los colores del cartel (`--color-bg`, `--color-fg`, `--chart-1`…), las fuentes (`--font-anthropic-sans` y `--font-anthropic-serif`) y los tamaños (`--cds-font-size-...`). Debajo está la versión para modo oscuro. La cabecera azul usa `--poster-blue`, `--poster-cream` y `--poster-orange`.
 - **Datos:** sustituye los archivos de la carpeta `datos/` por versiones nuevas con la misma estructura.
+- **Fecha de apertura de los hoteles:** rellena la columna `año_apertura` de `datos/hoteles_donostia.csv` (con LibreOffice Calc, guardando como CSV UTF-8) y ejecuta `python3 herramientas/hoteles_csv_a_js.py`. Los mapas por etapas de Propa mostrarán cada hotel solo desde ese año. La columna `codigo_registro` (HSS00001, HSS00002…) sigue el orden de inscripción en el registro, y sirve de pista sobre la antigüedad.
+- **Anuncios de idealista:** `herramientas/idealista_api.py` los descarga con la API oficial (hace falta pedir una clave). Los resultados se guardan en `datos_idealista/`, que no se sube a internet.
+
+## La pestaña Propa
+
+- **Instagram** y **Carteles** tienen las mismas plantillas: Dato, Mapa por etapas, Antes y ahora, Barrio y Lema. En Instagram, el mapa sale como carrusel.
+- **Editar el diseño** (en un ordenador): se marca la casilla bajo la vista previa y se puede arrastrar cada elemento, cambiar su tamaño desde las esquinas, ocultarlo, cambiar letra, tamaño, alineación y color, o añadir cuadros de texto. Los cambios se mantienen aunque cambies el texto, el idioma o el dato, pero no se guardan en ningún sitio: se pierden al recargar la página.
+- **Guardar plantilla** guarda el diseño (textos, colores y cambios) con un nombre y una descripción en ese navegador. **Exportar** lo descarga como archivo para pasárselo a otra persona, que lo carga con **Importar plantilla**. El logotipo y la foto de fondo no se guardan.
+- **Descargar editable (PowerPoint)** crea un .pptx que se abre en PowerPoint, Google Slides, Canva, LibreOffice o Keynote. Los textos siguen siendo texto; mapas, gráficos, QR y logotipos van como imagen.
 
 ## Licencias y créditos
 
-Datos públicos de INE, Eurostat, OCDE, Banco de España, CGPJ, Ministerio de Consumo, Gobierno Vasco, Eustat y Ayuntamiento de Donostia, reutilizados citando la fuente. Anuncios de Airbnb: Inside Airbnb (CC BY 4.0). Gráficos con d3.js (licencia ISC).
+Datos públicos de INE, Eurostat, OCDE, Banco de España, CGPJ, Ministerio de Consumo, Gobierno Vasco, Eustat y Ayuntamiento de Donostia, reutilizados citando la fuente. Anuncios de Airbnb: Inside Airbnb (CC BY 4.0). Gráficos con d3.js (licencia ISC). Hoteles: Open Data Euskadi. Tipografías Inter y Source Serif 4 (SIL Open Font License). Códigos QR con qrcode-generator de Kazuhiko Arase (licencia MIT). Archivos de PowerPoint con PptxGenJS (licencia MIT).
