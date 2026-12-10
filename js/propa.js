@@ -415,6 +415,25 @@
     });
   }
   const clean = (x) => (x || '').replace(/\s+/g, ' ').trim();
+  /* Nombres de fuentes y barrios en euskera */
+  const FUENTES_EU = [
+    ['Gobierno Vasco, Estadística del Mercado de Alquiler (EMAL)', 'Eusko Jaurlaritza, Alokairu Merkatuaren Estatistika (EMAL)'],
+    ['Gobierno Vasco, con datos del Colegio de Registradores', 'Eusko Jaurlaritza, Erregistratzaileen Elkargoaren datuekin'],
+    ['Encuesta de Ocupación Hotelera', 'Hotel-okupazioaren inkesta'], ['Encuesta de Estructura Salarial', 'Soldata-egituraren inkesta'],
+    ['Estadística del Mercado de Alquiler', 'Alokairu Merkatuaren Estatistika'], ['Colegio de Registradores', 'Erregistratzaileen Elkargoa'],
+    ['Observatorio Vasco de la Juventud', 'Gazteriaren Euskal Behatokia'], ['Ministerio de Consumo', 'Kontsumo Ministerioa'],
+    ['Banco de España', 'Espainiako Bankua'], ['Gobierno Vasco', 'Eusko Jaurlaritza'], ['Ayuntamiento de Donostia', 'Donostiako Udala'],
+    ['(precios)', '(prezioak)'], ['(renta)', '(errenta)'], [' y ', ' eta '], [' e ', ' eta '], ['noticia', 'albistea'],
+  ];
+  const fuenteEu = (x) => (idioma() === 'eu' && x ? FUENTES_EU.reduce((acc, [a, b]) => acc.split(a).join(b), x) : x);
+  const BARRIOS_EU = {Centro: 'Erdialdea', Antiguo: 'Antigua'};
+  const barrioEu = (x) => (idioma() === 'eu' && BARRIOS_EU[x]) || x;
+  /* Nota del recuadro en euskera: data-eu con {0}, {1}… en lugar de las cifras de la web */
+  function notaEu(tile) {
+    const n = tile.querySelector('.hs-tile-n'); if (!n || !n.dataset.eu) return '';
+    const v = Array.from(n.querySelectorAll('[data-draw]')).map((x) => localiza(clean(x.textContent)));
+    return n.dataset.eu.replace(/\{(\d)\}/g, (_, k) => v[+k] || '');
+  }
   function datoTile(i) {
     const d = tiles[+i]; if (!d) return null;
     const tile = d.tile;
@@ -431,8 +450,8 @@
       kicker: eu && d.panel.id === 'espana' ? 'Espainia' : (d.panel.getAttribute('aria-label') || ''),
       cifra: localiza(clean(tile.querySelector('.hs-tile-v') && tile.querySelector('.hs-tile-v').textContent).replace(/^—$/, '')),
       titulo: (eu && tile.dataset.eu) || clean(tile.querySelector('.hs-tile-k').textContent),
-      detalle: eu ? '' : nota,
-      fuente,
+      detalle: eu ? notaEu(tile) : nota,
+      fuente: fuenteEu(fuente),
     };
   }
 
@@ -470,7 +489,7 @@
     if (!p) return;
     $('pr-a-etiq').value = String(p.a[0]); $('pr-a-cifra').value = nf(p.a[1]) + p.u;
     $('pr-b-etiq').value = String(p.b[0]); $('pr-b-cifra').value = nf(p.b[1]) + p.u;
-    setDefaults({kicker: 'Donostia', titulo: p[idioma()], detalle: '', fuente: p.fuente}, force);
+    setDefaults({kicker: 'Donostia', titulo: p[idioma()], detalle: '', fuente: fuenteEu(p.fuente)}, force);
   }
 
   /* ---------- Barrios ---------- */
@@ -806,8 +825,14 @@
           }
           const ley = leyenda(f.x, y, f.w, s);
           els.push(ley); y += ley.box.h + 26 * s;
-          const n = ys.length + (plot ? 1 : 0), gap = 34 * s, head = 64 * s + 6 * s + 2 * 24 * s * 1.22 + 14 * s;
-          const g = rejilla(n, f.w, f.y + f.h - y, gap, head);
+          /* Los mapas en rejilla y, debajo, el gráfico a todo el ancho */
+          /* Si no cabe debajo (formatos apaisados), el gráfico va como una celda más */
+          const gap = 34 * s, head = 64 * s + 6 * s + 2 * 24 * s * 1.22 + 14 * s;
+          const total = f.y + f.h - y, ptit = 62 * s, plotH = Math.max(200 * s, total * .34);
+          let g = plot ? rejilla(ys.length, f.w, total - plotH - gap, gap, head) : null;
+          const abajo = !!(plot && g && g.ch >= 80 * s);
+          const n = ys.length + (plot && !abajo ? 1 : 0);
+          if (!abajo) g = rejilla(n, f.w, total, gap, head);
           if (!g) return els;
           for (let i = 0; i < n; i++) {
             const cx = f.x + (i % g.cols) * (g.cw + gap), cy = y + Math.floor(i / g.cols) * (g.ch + head + gap);
@@ -819,6 +844,11 @@
               els.push(TX('plot-titulo', 'Título del gráfico', P.corto, {x: cx, y: cy, w: g.cw, h: 60 * s}, {size: 52 * s, weight: 800, family: 'serif', lh: 1.15, oneLine: true}));
               els.push(GR('plot', 'Gráfico', {x: cx, y: cy + head, w: g.cw, h: g.ch}, (cc, b) => drawPlot(cc, b.x, b.y, b.w, b.h, s)));
             }
+          }
+          if (abajo) {
+            const py = y + g.rws * (g.ch + head) + g.rws * gap, ph = f.y + f.h - py;
+            els.push(TX('plot-titulo', 'Título del gráfico', P.titulo, {x: f.x, y: py, w: f.w, h: ptit}, {size: 52 * s, weight: 800, family: 'serif', lh: 1.15, oneLine: true}));
+            els.push(GR('plot', 'Gráfico', {x: f.x, y: py + ptit + 10 * s, w: f.w, h: ph - ptit - 10 * s}, (cc, b) => drawPlot(cc, b.x, b.y, b.w, b.h, s)));
           }
           return els;
         },
@@ -960,7 +990,7 @@
     else if (st.plantilla === 'antes') aplicarPreset(force);
     else if (st.plantilla === 'barrio') {
       const o = $('pr-barrio').selectedOptions[0];
-      setDefaults({kicker: t('barrioKicker'), titulo: o ? o.textContent : '', detalle: '', fuente: t('barrioFuente')}, force);
+      setDefaults({kicker: t('barrioKicker'), titulo: o ? barrioEu(o.textContent) : '', detalle: '', fuente: t('barrioFuente')}, force);
     } else if (st.plantilla === 'mapa') {
       const tx = capaTxt();
       const fuente = tx.fuente + ($('pr-hoteles').value !== 'no' ? '; ' + HOTEL_FUENTE[eu ? 'eu' : 'es'] : '') + (plotModo() === 'precio' ? '; ' + t('precioFuente') : '');
@@ -1016,7 +1046,21 @@
       if (x.tipo === 'imagen') { e.tipo = 'grafico'; e.modo = 'adapta'; e.esImagen = true; e.draw = dibujaImagen(x.id); }
       els.push(e);
     });
-    return els;
+    /* Orden de capas: «z» (por defecto, el de la plantilla); se dibuja de atrás adelante */
+    return els.map((e, i) => [e, i]).sort((a, b) => ((a[0].z ?? a[1]) - (b[0].z ?? b[1])) || (a[1] - b[1])).map((x) => x[0]);
+  }
+  /* Pasar adelante o atrás: salta el siguiente elemento visible que se solape con él */
+  function orden(el, dir) {
+    if (!el) return;
+    const capas = elsActual.slice(), i = capas.findIndex((e) => e.id === el.id); if (i < 0) return;
+    const toca = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+    let j = i + dir;
+    while (j >= 0 && j < capas.length && !(visible(capas[j]) && toca(capas[j].box, el.box))) j += dir;
+    if (j < 0 || j >= capas.length) return;
+    guardaDeshacer();
+    capas.splice(i, 1); capas.splice(j, 0, el);
+    capas.forEach((e, k) => { if ((e.z ?? -1) !== k) setProp(e, {z: k}); });
+    schedule();
   }
   const slideActual = () => lista[st.slide];
   function setProp(el, props) {
@@ -1406,7 +1450,7 @@
   function estado(conEd) {
     const f = {};
     CAMPOS().forEach((el) => { f[el.id] = el.type === 'checkbox' ? (el.checked ? 1 : 0) : el.value; });
-    const e = {m: st.medio, p: st.plantilla, fo: {...st.formato}, s: st.slide, f};
+    const e = {m: st.medio, p: st.plantilla, fo: {...st.formato}, s: st.slide, f, a: {...AUTO}};
     if (conEd) e.ed = edDePlantilla(st.plantilla);
     return e;
   }
@@ -1425,7 +1469,7 @@
     });
     st.formato[st.medio] = $('pr-formato').value;
     st.slide = +e.s || 0;
-    TEXTOS.concat('pr-cifra').forEach((id) => { AUTO[id] = undefined; });
+    TEXTOS.concat('pr-cifra').forEach((id) => { AUTO[id] = e.a ? e.a[id] : undefined; });
     if (e.ed) Object.assign(ED, JSON.parse(JSON.stringify(e.ed)));
     visibilidad();
   }
@@ -1574,8 +1618,10 @@
     $('pr-sig').addEventListener('click', () => { st.slide += 1; st.sel = null; schedule(); });
     $('pr-imagenes').addEventListener('change', async (e) => { const fs = Array.from(e.target.files); e.target.value = ''; await anadirImagenes(fs); });
     $('pr-add-imagen').addEventListener('click', () => $('pr-imagenes').click());
-    $('pr-fondo').addEventListener('change', async (e) => { st.fondo = await leerImagen(e.target.files[0]); schedule(); });
-    $('pr-quitar-img').addEventListener('click', () => { st.fondo = null; $('pr-fondo').value = ''; schedule(); });
+    const botonesFondo = () => { $('pr-quitar-img').hidden = !st.fondo; $('pr-cambiar-fondo').textContent = st.fondo ? 'Cambiar la imagen de fondo' : 'Poner una imagen de fondo'; };
+    $('pr-cambiar-fondo').addEventListener('click', () => $('pr-fondo').click());
+    $('pr-fondo').addEventListener('change', async (e) => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; st.fondo = await leerImagen(f); botonesFondo(); schedule(); });
+    $('pr-quitar-img').addEventListener('click', () => { st.fondo = null; botonesFondo(); schedule(); });
     $('pr-descargar').addEventListener('click', async () => { await fontsOk(); render(false); await descargar(st.slide); });
     $('pr-descargar-todo').addEventListener('click', async () => {
       await fontsOk(); render(false);
@@ -1617,6 +1663,8 @@
     $('pr-sel-color').addEventListener('change', (e) => cambia({color: e.target.value === 'otro' ? $('pr-sel-color2').value : e.target.value}));
     $('pr-sel-color2').addEventListener('input', (e) => { const el = selEl(); if (el) { setProp(el, {color: e.target.value}); schedule(); } });
     $('pr-sel-mayus').addEventListener('change', (e) => cambia({upper: e.target.checked}));
+    $('pr-sel-adelante').addEventListener('click', () => orden(selEl(), 1));
+    $('pr-sel-atras').addEventListener('click', () => orden(selEl(), -1));
     $('pr-sel-centrar').addEventListener('click', () => { const el = selEl(); if (el) cambia({x: (dims()[0] - el.box.w) / 2}); });
     $('pr-sel-ocultar').addEventListener('click', () => { const el = selEl(); if (el) quitar(el); });
     $('pr-sel-mostrar').addEventListener('click', () => cambia({hidden: false}));
@@ -1662,6 +1710,7 @@
         const mov = {ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso]}[e.key];
         if (mov) { e.preventDefault(); cambia({x: el.box.x + mov[0], y: el.box.y + mov[1]}); return; }
         if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (!el.hidden) quitar(el); return; }
+        if (e.key === 'PageUp' || e.key === 'PageDown') { e.preventDefault(); orden(el, e.key === 'PageUp' ? 1 : -1); return; }
         if (e.key === 'Escape') { st.sel = null; schedule(); return; }
       }
       if (!/Arrow(Left|Right)/.test(e.key)) return;
