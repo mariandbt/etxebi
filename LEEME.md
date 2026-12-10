@@ -11,7 +11,7 @@ Web estática (sin servidor ni base de datos) sobre la problemática de la vivie
 - `img/firma/`: los iconos de Kontseilu Sozialista y Etxebizitza Sindikatua en vectores (`bandera.svg`, `llave.svg`) y la firma con los dos logotipos en versión clara y oscura. `js/firma-iconos.js` es la copia que usa Propa. Se vectorizaron a partir de los carteles de `img/carteles`: si hay logotipos originales en SVG, conviene sustituirlos.
 - `fonts/`: las tipografías Inter y Source Serif 4, incluidas para que la web y las imágenes de Propa se vean igual sin conexión.
 - `datos/hoteles_donostia.csv`: listado de hoteles, pensiones y apartamentos turísticos de Donostia (Open Data Euskadi), con columnas vacías para apuntar el año de apertura. `datos/hoteles.js` es la versión que lee la web.
-- `datos/hoteles_precio.js`: lo que cobran de media los hoteles de Donostia por habitación ocupada y noche (INE, tarifa media diaria o ADR; desde 2021). Se actualiza con `python3 herramientas/ine_precio_hoteles.py`.
+- `datos/hoteles_precio.js`: lo que cobran de media los hoteles de Donostia por habitación ocupada y noche (INE, tarifa media diaria o ADR; mediana de los 12 meses de cada año, desde 2021). Se actualiza con `python3 herramientas/ine_precio_hoteles.py`.
 - `herramientas/`: scripts de apoyo (ver «Cómo hacer cambios»).
 - `datos/espana.js` y `datos/donostia.js`: los datos que usa la página.
 - `datos/espana.json` y `datos/donostia.json`: los mismos datos, para descargar. Dentro, el apartado `meta` contiene el código con el que se prepararon.
@@ -54,7 +54,7 @@ Puedes comprar un dominio (por ejemplo, un `.eus`) en un registrador y conectarl
 
 - **Instagram** y **Carteles** tienen las mismas plantillas: Dato, Mapa por etapas, Antes y ahora, Barrio y Lema. En Instagram, el mapa sale como carrusel.
 - **Editar el diseño** (en un ordenador): se marca la casilla bajo la vista previa y se puede arrastrar cada elemento, cambiar su tamaño desde las esquinas, quitarlo (× roja o tecla Supr), cambiar letra, tamaño, alineación y color, o añadir cuadros de texto e imágenes. Lo quitado se recupera con deshacer (↺), con «Ver lo quitado» o con «Volver a la plantilla». Los cambios se mantienen aunque cambies el texto, el idioma o el dato, pero no se guardan en ningún sitio: se pierden al recargar la página.
-- **Páginas del carrusel** (Instagram): bajo las miniaturas se puede añadir una página en blanco después de la que se está viendo (con el marco de la plantilla y un título y un texto para escribir) o quitar la página actual. Las páginas quitadas se recuperan con ↺ o con «Recuperar las páginas quitadas».
+- **Páginas del carrusel** (Instagram): el + al final de las miniaturas añade una página en blanco (con el marco de la plantilla y un título y un texto para escribir); las miniaturas se arrastran para cambiar el orden (o Alt y las flechas), y la × de cada una la quita. Lo quitado se recupera con ↺ o con «Recuperar las páginas quitadas».
 - **Gráfico del mapa**: puede enseñar el precio medio de los hoteles (INE) o la evolución del dato del mapa.
 - **Guardar plantilla** guarda el diseño (textos, colores y cambios) con un nombre y una descripción en ese navegador. **Exportar** lo descarga como archivo para pasárselo a otra persona, que lo carga con **Importar plantilla**. Las imágenes añadidas y la foto de fondo no se guardan.
 - **Descargar editable (PowerPoint)** crea un .pptx que se abre en PowerPoint, Google Slides, Canva, LibreOffice o Keynote. Los textos siguen siendo texto; mapas, gráficos, QR y logotipos van como imagen.

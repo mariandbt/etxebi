@@ -40,8 +40,8 @@
   const L = {
     es: {
       fuente: 'Fuente', masDatos: 'Más datos, el mapa por barrios y todas las fuentes', desliza: 'Desliza', evolucion: 'Evolución',
-      precioHot: 'Lo que cobra un hotel por una habitación y noche (media del año)', precioFuente: 'precio de los hoteles: INE', precioCorto: 'Hotel: precio por noche',
-      precioNota: 'Precio de los hoteles: tarifa media por habitación ocupada y noche (ADR), media de los 12 meses. El INE solo la da para Donostia desde 2021.',
+      precioHot: 'Lo que cobra un hotel por una habitación y noche (mediana del año)', precioFuente: 'precio de los hoteles: INE', precioCorto: 'Hotel: precio por noche',
+      precioNota: 'Precio de los hoteles: tarifa media por habitación ocupada y noche (ADR), mediana de los 12 meses. El INE solo la da para Donostia desde 2021.',
       lema: 'La vivienda es un derecho, no un negocio', lemaDet: 'Etxebizitza eskubidea da, ez negozioa',
       hoteles: 'hoteles', alojamientos: 'alojamientos turísticos', hotel: 'Hotel: más grande cuantas más estrellas', hotelesHoy: 'Hoteles: todos los que existen hoy, sin fecha de apertura.',
       hotelesAnio: 'Hoteles: según su año de apertura.', alt: 'Imagen', mapaDe: 'Mapa de Donostia en', comoPuntos: 'marcados como puntos', yHoteles: 'y', comoEstrellas: 'alojamientos como estrellas',
@@ -51,8 +51,8 @@
     },
     eu: {
       fuente: 'Iturria', masDatos: 'Datu gehiago, auzoen mapa eta iturri guztiak', desliza: 'Pasatu', evolucion: 'Bilakaera',
-      precioHot: 'Hotel batek logela bat gau batez kobratzen duena (urteko batez bestekoa)', precioFuente: 'hotelen prezioa: INE', precioCorto: 'Hotela: gaueko prezioa',
-      precioNota: 'Hotelen prezioa: okupatutako logelako eta gaueko batez besteko tarifa (ADR), 12 hilabeteen batez bestekoa. INEk 2021etik aurrera bakarrik ematen du Donostiarako.',
+      precioHot: 'Hotel batek logela bat gau batez kobratzen duena (urteko mediana)', precioFuente: 'hotelen prezioa: INE', precioCorto: 'Hotela: gaueko prezioa',
+      precioNota: 'Hotelen prezioa: okupatutako logelako eta gaueko batez besteko tarifa (ADR), 12 hilabeteen mediana. INEk 2021etik aurrera bakarrik ematen du Donostiarako.',
       lema: 'Etxebizitza eskubidea da, ez negozioa', lemaDet: 'La vivienda es un derecho, no un negocio',
       hoteles: 'hotel', alojamientos: 'turismo-ostatu', hotel: 'Hotela: zenbat eta izar gehiago, handiagoa', hotelesHoy: 'Hotelak: gaur egun daudenak, irekitze-datarik gabe.',
       hotelesAnio: 'Hotelak: irekitze-urtearen arabera.', alt: 'Irudia', mapaDe: 'Donostiako mapa,', comoPuntos: 'puntu gisa', yHoteles: 'eta', comoEstrellas: 'ostatu izar gisa',
@@ -925,6 +925,16 @@
       });
       const quedan = out.filter((sl) => !pg.quitadas.includes(sl.id));
       out = quedan.length ? quedan : out.slice(0, 1);
+      /* Orden elegido a mano; las páginas que no están en él siguen a su vecina anterior */
+      if (pg.orden && pg.orden.length) {
+        let ult = -1, n = 0;
+        const clave = new Map(out.map((sl) => {
+          const i = pg.orden.indexOf(sl.id);
+          if (i >= 0) { ult = i; n = 0; return [sl.id, i]; }
+          return [sl.id, ult + (++n) / 1000];
+        }));
+        out = out.slice().sort((a, b) => clave.get(a.id) - clave.get(b.id));
+      }
     }
     if (out.length) out[0].firma = true;
     return out;
@@ -1094,19 +1104,56 @@
     if (soloPrincipal) return;
     canvas.setAttribute('aria-label', sl.alt);
     const th = $('pr-thumbs'); th.innerHTML = '';
-    if (lista.length > 1) lista.forEach((s2, i) => {
+    const insta = st.medio === 'insta';
+    if (lista.length > 1 || insta) lista.forEach((s2, i) => {
+      const w = document.createElement('div'); w.className = 'pr-th';
       const cv = document.createElement('canvas');
       pinta(cv, s2, W, H, 144 / H, false);
-      cv.setAttribute('role', 'button'); cv.setAttribute('aria-label', `${i + 1}: ${s2.alt}`); cv.tabIndex = 0;
+      cv.setAttribute('role', 'button'); cv.tabIndex = 0;
+      cv.setAttribute('aria-label', `${i + 1}: ${s2.alt.replace(/\.$/, '')}` + (insta ? '. Arrastra o usa Alt y las flechas para moverla' : ''));
       if (i === st.slide) cv.setAttribute('aria-current', 'true');
       const go = () => { st.slide = i; st.sel = null; schedule(); };
-      cv.addEventListener('click', go); cv.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } });
-      th.appendChild(cv);
+      cv.addEventListener('click', go);
+      cv.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); }
+        else if (insta && e.altKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); e.stopPropagation(); moverPagina(i, i + (e.key === 'ArrowLeft' ? -1 : 1), true); }
+      });
+      w.appendChild(cv);
+      if (insta) {
+        if (lista.length > 1) {
+          const x = document.createElement('button'); x.type = 'button'; x.className = 'pr-th-x'; x.textContent = '×';
+          x.title = x.ariaLabel = `Quitar la página ${i + 1}`;
+          x.addEventListener('click', (e) => { e.stopPropagation(); quitarPagina(i); });
+          w.appendChild(x);
+        }
+        w.draggable = true;
+        w.addEventListener('dragstart', (e) => { arrastrada = i; w.classList.add('pr-th-mueve'); e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', String(i)); });
+        w.addEventListener('dragend', () => { arrastrada = -1; th.querySelectorAll('.pr-th').forEach((q) => q.classList.remove('pr-th-mueve', 'pr-th-antes', 'pr-th-despues')); });
+        w.addEventListener('dragover', (e) => {
+          if (arrastrada < 0) return; e.preventDefault();
+          const r = w.getBoundingClientRect(), antes = e.clientX < r.left + r.width / 2;
+          w.classList.toggle('pr-th-antes', antes); w.classList.toggle('pr-th-despues', !antes);
+        });
+        w.addEventListener('dragleave', () => w.classList.remove('pr-th-antes', 'pr-th-despues'));
+        w.addEventListener('drop', (e) => {
+          e.preventDefault(); if (arrastrada < 0) return;
+          const r = w.getBoundingClientRect(), antes = e.clientX < r.left + r.width / 2;
+          let destino = antes ? i : i + 1;
+          if (arrastrada < destino) destino -= 1;
+          moverPagina(arrastrada, destino);
+        });
+      }
+      th.appendChild(w);
     });
+    if (insta) {
+      const mas = document.createElement('button'); mas.type = 'button'; mas.className = 'pr-th-mas'; mas.textContent = '+';
+      mas.title = mas.ariaLabel = 'Añadir una página al final';
+      mas.style.width = Math.round(72 * W / H) + 'px';
+      mas.addEventListener('click', anadirPagina);
+      th.appendChild(mas);
+    }
     $('pr-ant').disabled = st.slide === 0; $('pr-sig').disabled = st.slide >= lista.length - 1;
-    $('pr-paginas').hidden = st.medio !== 'insta';
-    $('pr-pag-quitar').disabled = lista.length < 2;
-    const pg = paginas(false), nq = pg ? pg.quitadas.length : 0;
+    const pg = paginas(false), nq = st.medio === 'insta' && pg ? pg.quitadas.length : 0;
     $('pr-pag-recuperar').hidden = !nq;
     $('pr-pag-recuperar').textContent = `Recuperar las páginas quitadas (${nq})`;
     $('pr-descargar-todo').hidden = lista.length < 2;
@@ -1425,6 +1472,48 @@
     }
   }
 
+  let arrastrada = -1;
+  /* Mueve la página «de» a la posición «a» y guarda el orden completo */
+  function moverPagina(de, a, foco) {
+    if (a < 0 || a >= lista.length || a === de) return;
+    guardaDeshacer();
+    const ids = lista.map((sl) => sl.id), actual = ids[st.slide];
+    const [m] = ids.splice(de, 1); ids.splice(a, 0, m);
+    paginas(true).orden = ids;
+    st.slide = ids.indexOf(foco ? m : actual); st.sel = null;
+    render(false);
+    if (foco) { const c = $('pr-thumbs').querySelectorAll('canvas')[a]; if (c) c.focus(); }
+  }
+  function quitarPagina(i) {
+    const sl = lista[i]; if (!sl || lista.length < 2) return;
+    guardaDeshacer();
+    const pg = paginas(true);
+    if (sl.blanco) { pg.extra = pg.extra.filter((x) => x.id !== sl.id); delete ED[claveEd()][sl.id]; }
+    else pg.quitadas.push(sl.id);
+    if (st.slide > i || st.slide >= lista.length - 1) st.slide = Math.max(0, st.slide - 1);
+    st.sel = null; schedule();
+    avisa(sl.blanco ? 'Página borrada (↺ para deshacer)' : 'Página quitada: recupérala con ↺ o con «Recuperar las páginas quitadas»');
+  }
+  /* Añade una página en blanco al final */
+  function anadirPagina() {
+      const ult = lista[lista.length - 1]; if (!ult) return;
+      const [W, H] = dims(), s = Math.min(W, H) / 1080;
+      guardaDeshacer();
+      const id = 'pagina-' + Date.now().toString(36);
+      const pg = paginas(true);
+      pg.extra.push({id, tras: ult.id});
+      if (pg.orden && pg.orden.length) pg.orden = lista.map((sl) => sl.id).concat(id);
+      const f = marco(W, H, {qr: false, fuente: false}), k = kickerEls(f, val('pr-kicker'));
+      const base = {tipo: 'texto', weight: 400, family: 'sans', color: 'fg', align: 'left', valign: 'top', upper: false, oneLine: false, text: ''};
+      edSlide(id, true).extra.push(
+        {...base, id: id + '-titulo', nombre: 'Título', box: {x: f.x, y: k.y, w: f.w, h: 260 * s}, size: 96 * s, weight: 800, family: 'serif', lh: 1.05, upper: true},
+        {...base, id: id + '-texto', nombre: 'Texto', box: {x: f.x, y: k.y + 300 * s, w: f.w, h: Math.max(200 * s, f.y + f.h - k.y - 340 * s)}, size: 44 * s, lh: 1.35});
+      st.slide = lista.length; st.sel = id + '-titulo';
+      if (!tactil) $('pr-editar').checked = true;
+      schedule();
+      if (!tactil) setTimeout(() => $('pr-sel-texto').focus(), 60);
+      avisa(tactil ? 'Página añadida. Para escribir en ella hace falta un ordenador.' : 'Página añadida: escribe el título y el texto en el cuadro «Texto», o quita los cuadros que no necesites.');
+  }
   let iniciado = false;
   function init() {
     if (iniciado) return;
@@ -1491,32 +1580,6 @@
       guardaDeshacer(); delete ED[k][sl.id]; st.sel = null; schedule();
     });
     $('pr-ver-ocultos').addEventListener('change', () => schedule());
-    $('pr-pag-anadir').addEventListener('click', () => {
-      const sl = slideActual(); if (!sl) return;
-      const [W, H] = dims(), s = Math.min(W, H) / 1080;
-      guardaDeshacer();
-      const id = 'pagina-' + Date.now().toString(36);
-      paginas(true).extra.push({id, tras: sl.id});
-      const f = marco(W, H, {qr: false, fuente: false}), k = kickerEls(f, val('pr-kicker'));
-      const base = {tipo: 'texto', weight: 400, family: 'sans', color: 'fg', align: 'left', valign: 'top', upper: false, oneLine: false, text: ''};
-      edSlide(id, true).extra.push(
-        {...base, id: id + '-titulo', nombre: 'Título', box: {x: f.x, y: k.y, w: f.w, h: 260 * s}, size: 96 * s, weight: 800, family: 'serif', lh: 1.05, upper: true},
-        {...base, id: id + '-texto', nombre: 'Texto', box: {x: f.x, y: k.y + 300 * s, w: f.w, h: Math.max(200 * s, f.y + f.h - k.y - 340 * s)}, size: 44 * s, lh: 1.35});
-      st.slide += 1; st.sel = id + '-titulo';
-      if (!tactil) $('pr-editar').checked = true;
-      schedule();
-      if (!tactil) setTimeout(() => $('pr-sel-texto').focus(), 60);
-      avisa(tactil ? 'Página añadida. Para escribir en ella hace falta un ordenador.' : 'Página añadida: escribe el título y el texto en el cuadro «Texto», o quita los cuadros que no necesites.');
-    });
-    $('pr-pag-quitar').addEventListener('click', () => {
-      const sl = slideActual(); if (!sl || lista.length < 2) return;
-      guardaDeshacer();
-      const pg = paginas(true);
-      if (sl.blanco) { pg.extra = pg.extra.filter((x) => x.id !== sl.id); delete ED[claveEd()][sl.id]; }
-      else pg.quitadas.push(sl.id);
-      st.sel = null; schedule();
-      avisa(sl.blanco ? 'Página borrada (↺ para deshacer)' : 'Página quitada: recupérala con ↺ o con «Recuperar las páginas quitadas»');
-    });
     $('pr-pag-recuperar').addEventListener('click', () => { const pg = paginas(false); if (!pg) return; guardaDeshacer(); pg.quitadas = []; schedule(); });
     $('pr-sel-texto').addEventListener('input', (e) => { const el = selEl(); if (el) { setProp(el, {text: e.target.value}); schedule(); } });
     $('pr-sel-letra').addEventListener('change', (e) => cambia({family: e.target.value}));

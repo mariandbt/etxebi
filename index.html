@@ -208,9 +208,19 @@
   #pr-tam { text-align: center; }
   .pr-thumbs { display: flex; gap: 6px; overflow-x: auto; justify-content: center; padding-bottom: 4px; }
   .pr-thumbs:empty { display: none; }
-  .pr-paginas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
-  .pr-paginas[hidden] { display: none; }
+  .pr-paginas { display: flex; justify-content: center; }
+  .pr-th { position: relative; flex: none; display: flex; border-left: 3px solid transparent; border-right: 3px solid transparent; }
+  .pr-th[draggable="true"] canvas { cursor: grab; }
+  .pr-th-mueve { opacity: .4; }
+  .pr-th-antes { border-left-color: #f39a1e; }
+  .pr-th-despues { border-right-color: #f39a1e; }
+  .pr-th-x { position: absolute; top: 3px; left: 3px; width: 22px; height: 22px; padding: 0; border: 0; border-radius: 50%; background: #e0303f; color: #fff; font: 700 16px/22px system-ui, sans-serif; cursor: pointer; opacity: .25; transition: opacity .15s; }
+  .pr-th:hover .pr-th-x, .pr-th-x:hover, .pr-th-x:focus-visible { opacity: 1; }
+  @media (hover: none) { .pr-th-x { opacity: .7; } }
+  .pr-th-mas { flex: none; height: 72px; min-width: 40px; border: 2px dashed var(--color-border-line, #bbb); border-radius: 2px; background: transparent; color: inherit; font: 300 34px/1 system-ui, sans-serif; cursor: pointer; opacity: .6; }
+  .pr-th-mas:hover, .pr-th-mas:focus-visible { opacity: 1; border-color: #f39a1e; color: #f39a1e; }
   .pr-thumbs canvas { height: 72px; width: auto; border: 2px solid transparent; border-radius: 2px; cursor: pointer; flex: none; }
+  .pr-thumbs { padding-top: 2px; }
   .pr-thumbs canvas[aria-current="true"] { border-color: #f39a1e; }
   .pr-edit, .pr-guardar { display: flex; flex-direction: column; gap: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
   .pr-guardar { border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-md); background: var(--color-panel); }
@@ -809,11 +819,7 @@
           </div>
           <p class="hs-srcline" id="pr-tam"></p>
           <div class="pr-thumbs" id="pr-thumbs"></div>
-          <div class="pr-paginas" id="pr-paginas">
-            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-anadir">+ Añadir página después de esta</button>
-            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-quitar">− Quitar esta página</button>
-            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-recuperar" hidden></button>
-          </div>
+          <div class="pr-paginas"><button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-recuperar" hidden></button></div>
           <div class="pr-actions">
             <button type="button" class="pr-btn" id="pr-descargar">Descargar imagen</button>
             <button type="button" class="pr-btn" id="pr-descargar-todo">Descargar todas</button>
