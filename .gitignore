@@ -1,3 +1,8 @@
 datos_idealista/
 __pycache__/
 herramientas/idealista_clave.py
+
+# Archivos de trabajo que la web no usa: se quedan solo en el ordenador
+img/
+herramientas/
+datos/hoteles_donostia.csv
