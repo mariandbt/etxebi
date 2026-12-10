@@ -44,7 +44,7 @@
       precioNota: 'Precio de los hoteles: tarifa media por habitación ocupada y noche (ADR), mediana de los 12 meses. El INE solo la da para Donostia desde 2021.',
       lema: 'La vivienda es un derecho, no un negocio', lemaDet: 'Etxebizitza eskubidea da, ez negozioa',
       hoteles: 'hoteles', alojamientos: 'alojamientos turísticos', hotel: 'Hotel: más grande cuantas más estrellas', hotelesHoy: 'Hoteles: todos los que existen hoy, sin fecha de apertura.',
-      hotelesAnio: 'Hoteles: según su año de apertura.', alt: 'Imagen', mapaDe: 'Mapa de Donostia en', comoPuntos: 'marcados como puntos', yHoteles: 'y', comoEstrellas: 'alojamientos como estrellas',
+      hotelesAnio: 'Hoteles: según su año de apertura (en algunos, aproximado).', alt: 'Imagen', mapaDe: 'Mapa de Donostia en', comoPuntos: 'marcados como puntos', yHoteles: 'y', comoEstrellas: 'alojamientos como estrellas',
       cambio: 'Cambio', barrioFuente: 'Gobierno Vasco (EMAL), Eustat y registro turístico vasco', barrioKicker: 'Donostia · barrio',
       alquilerNuevo: 'Alquiler medio de un contrato nuevo', renta: 'Renta disponible por persona, al año', esfuerzo: 'De la renta media se iría en alquilar un piso nuevo',
       turisticos: 'Pisos y habitaciones turísticas registradas', venta: 'Precio del m² de las viviendas vendidas', alMes: '€ al mes', datoDe: 'Dato de',
@@ -55,7 +55,7 @@
       precioNota: 'Hotelen prezioa: okupatutako logelako eta gaueko batez besteko tarifa (ADR), 12 hilabeteen mediana. INEk 2021etik aurrera bakarrik ematen du Donostiarako.',
       lema: 'Etxebizitza eskubidea da, ez negozioa', lemaDet: 'La vivienda es un derecho, no un negocio',
       hoteles: 'hotel', alojamientos: 'turismo-ostatu', hotel: 'Hotela: zenbat eta izar gehiago, handiagoa', hotelesHoy: 'Hotelak: gaur egun daudenak, irekitze-datarik gabe.',
-      hotelesAnio: 'Hotelak: irekitze-urtearen arabera.', alt: 'Irudia', mapaDe: 'Donostiako mapa,', comoPuntos: 'puntu gisa', yHoteles: 'eta', comoEstrellas: 'ostatu izar gisa',
+      hotelesAnio: 'Hotelak: irekitze-urtearen arabera (batzuetan, gutxi gorabehera).', alt: 'Irudia', mapaDe: 'Donostiako mapa,', comoPuntos: 'puntu gisa', yHoteles: 'eta', comoEstrellas: 'ostatu izar gisa',
       cambio: 'Aldaketa', barrioFuente: 'Eusko Jaurlaritza (EMAL), Eustat eta Euskadiko turismo-erregistroa', barrioKicker: 'Donostia · auzoa',
       alquilerNuevo: 'Kontratu berri baten batez besteko alokairua', renta: 'Pertsona bakoitzeko errenta erabilgarria, urtean', esfuerzo: 'Batez besteko errentatik pisu berri bat alokatzera joango litzatekeena',
       turisticos: 'Erregistratutako turismo-etxebizitza eta -logelak', venta: 'Saldutako etxebizitzen m²-aren prezioa', alMes: '€ hilean', datoDe: 'Datua:',
@@ -537,7 +537,7 @@
     return rows('dss_hoteles_geo').filter((h) => (modo === 'todos' || h.tipo === 'Hoteles' || h.tipo === 'Hotel-Apartamento') && (h.apertura == null || year == null || h.apertura <= year));
   }
   const hotLabel = () => ($('pr-hoteles').value === 'todos' ? t('alojamientos') : t('hoteles'));
-  const hotelesSinFecha = () => hoteles(null).some((h) => h.apertura == null);
+  const hotelesSinFecha = () => hoteles(null).some((h) => h.apertura == null && !h.previo);
   const cuenta = (year) => puntos().filter((r) => capa().y(r) <= year).length;
 
   function drawMap(c, x, y, w, h, year) {
@@ -1101,6 +1101,7 @@
     elsActual = pinta(canvas, sl, W, H, Math.min(1, 1400 / Math.max(W, H)), true);
     if (st.sel && !elsActual.some((e) => e.id === st.sel && visible(e))) st.sel = null;
     actualizaHerramientas();
+    guardaBorrador();
     if (soloPrincipal) return;
     canvas.setAttribute('aria-label', sl.alt);
     const th = $('pr-thumbs'); th.innerHTML = '';
@@ -1428,6 +1429,31 @@
     if (e.ed) Object.assign(ED, JSON.parse(JSON.stringify(e.ed)));
     visibilidad();
   }
+  /* Borrador automático: se guarda en esta pestaña (sessionStorage), sobrevive a recargar
+     la página y se borra al cerrarla. Las imágenes añadidas y la foto de fondo no entran. */
+  const BORRADOR = 'propa.borrador';
+  let tBorrador = 0, borradorListo = false;
+  function guardaBorrador() {
+    if (!borradorListo) return;
+    clearTimeout(tBorrador);
+    tBorrador = setTimeout(() => {
+      try {
+        const ed = JSON.parse(JSON.stringify(ED));
+        Object.values(ed).forEach((sl) => Object.values(sl).forEach((x) => { if (x.extra) x.extra = x.extra.filter((q) => q.tipo !== 'imagen'); }));
+        sessionStorage.setItem(BORRADOR, JSON.stringify({estado: estado(false), ed, caption: captionTocado ? $('pr-caption').value : null}));
+      } catch (e) { /* sin sessionStorage: no pasa nada */ }
+    }, 400);
+  }
+  function cargarBorrador() {
+    try {
+      const b = JSON.parse(sessionStorage.getItem(BORRADOR) || 'null');
+      if (!b || !b.estado) return false;
+      aplicarEstado(b.estado);
+      Object.assign(ED, b.ed || {});
+      if (b.caption != null) { $('pr-caption').value = b.caption; captionTocado = true; }
+      return true;
+    } catch (e) { return false; }
+  }
   function cargarEstado() {
     const m = (location.hash || '').match(/^#propa\?d=([\w-]+)/);
     if (!m) return false;
@@ -1520,9 +1546,11 @@
     iniciado = true;
     leerTiles(); leerPresets(); leerBarrios();
     $('pr-anios').value = aniosDefecto(+$('pr-etapas').value).join(', ');
-    if (!cargarEstado()) { setMedio('insta', true); setPlantilla('dato', true); }
+    if (!cargarEstado() && !cargarBorrador()) { setMedio('insta', true); setPlantilla('dato', true); }
     defaults(false);
     pintaMis();
+    borradorListo = true;
+    $('pr-caption').addEventListener('input', () => guardaBorrador());
 
     panel.querySelectorAll('.pr-sub-b').forEach((b) => b.addEventListener('click', () => setMedio(b.dataset.medio)));
     panel.querySelectorAll('.pr-tpl-b[data-plantilla]').forEach((b) => b.addEventListener('click', () => setPlantilla(b.dataset.plantilla)));
