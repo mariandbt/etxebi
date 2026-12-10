@@ -52,8 +52,8 @@ Puedes comprar un dominio (por ejemplo, un `.eus`) en un registrador y conectarl
 ## La pestaña Propa
 
 - **Instagram** y **Carteles** tienen las mismas plantillas: Dato, Mapa por etapas, Antes y ahora, Barrio y Lema. En Instagram, el mapa sale como carrusel.
-- **Editar el diseño** (en un ordenador): se marca la casilla bajo la vista previa y se puede arrastrar cada elemento, cambiar su tamaño desde las esquinas, ocultarlo, cambiar letra, tamaño, alineación y color, o añadir cuadros de texto. Los cambios se mantienen aunque cambies el texto, el idioma o el dato, pero no se guardan en ningún sitio: se pierden al recargar la página.
-- **Guardar plantilla** guarda el diseño (textos, colores y cambios) con un nombre y una descripción en ese navegador. **Exportar** lo descarga como archivo para pasárselo a otra persona, que lo carga con **Importar plantilla**. El logotipo y la foto de fondo no se guardan.
+- **Editar el diseño** (en un ordenador): se marca la casilla bajo la vista previa y se puede arrastrar cada elemento, cambiar su tamaño desde las esquinas, quitarlo (× roja o tecla Supr), cambiar letra, tamaño, alineación y color, o añadir cuadros de texto e imágenes. Lo quitado se recupera con deshacer (↺), con «Ver lo quitado» o con «Volver a la plantilla». Los cambios se mantienen aunque cambies el texto, el idioma o el dato, pero no se guardan en ningún sitio: se pierden al recargar la página.
+- **Guardar plantilla** guarda el diseño (textos, colores y cambios) con un nombre y una descripción en ese navegador. **Exportar** lo descarga como archivo para pasárselo a otra persona, que lo carga con **Importar plantilla**. Las imágenes añadidas y la foto de fondo no se guardan.
 - **Descargar editable (PowerPoint)** crea un .pptx que se abre en PowerPoint, Google Slides, Canva, LibreOffice o Keynote. Los textos siguen siendo texto; mapas, gráficos, QR y logotipos van como imagen.
 
 ## Licencias y créditos

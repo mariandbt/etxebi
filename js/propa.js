@@ -79,7 +79,7 @@
   const HOTEL_FUENTE = {es: 'hoteles: Open Data Euskadi', eu: 'hotelak: Open Data Euskadi'};
 
   /* ---------- Estado ---------- */
-  const st = {medio: 'insta', plantilla: 'dato', formato: {insta: 'post', cartel: 'a4'}, slide: 0, logo: null, fondo: null};
+  const st = {medio: 'insta', plantilla: 'dato', formato: {insta: 'post', cartel: 'a4'}, slide: 0, fondo: null};
   const idioma = () => $('pr-idioma').value;
   const t = (k) => L[idioma()][k];
   const val = (id) => $(id).value.trim();
@@ -305,8 +305,8 @@
     lines.forEach((l) => { y += lh; c.fillText(l, x, y - lh * .2); });
     c.textAlign = 'left';
   }
-  function dibujaEl(c, e) {
-    if (e.hidden) return;
+  function dibujaEl(c, e, forzar) {
+    if (e.hidden && !forzar) return;
     if (e.tipo === 'texto') { drawText(c, e, e.box); return; }
     if (e.modo === 'escala' && e.def) {
       const d = e.def, k = Math.min(e.box.w / d.w, e.box.h / d.h);
@@ -347,13 +347,7 @@
     const safeT = story ? 220 * W / 1080 : 0, safeB = story ? 300 * W / 1080 : 0;
     const els = [];
     const top = m + safeT;
-    let logoW = 0;
-    if (st.logo) {
-      const lh = 84 * s, lw = Math.min(280 * s, lh * st.logo.width / st.logo.height);
-      els.push(GR('logo', 'Logotipo', {x: W - m - lw, y: top, w: lw, h: lw * st.logo.height / st.logo.width},
-        (cc, b) => { if (st.logo) cc.drawImage(st.logo, b.x, b.y, b.w, b.h); }, 'escala'));
-      logoW = lw + 30 * s;
-    }
+    const logoW = 0;
     let base = H - m - safeB;
     if (conFirma && $('pr-firma').checked) {
       const fh = drawFirma(c, m, base, W - 2 * m, s, true);
@@ -939,6 +933,13 @@
     return ED[k][id];
   }
   const CAJA = ['x', 'y', 'w', 'h'];
+  /* Imágenes añadidas: el archivo vive solo en memoria (IMGS); en ED queda su caja */
+  const IMGS = new Map();
+  const dibujaImagen = (id) => (cc, b) => {
+    const im = IMGS.get(id); if (!im) return;
+    const k = Math.min(b.w / im.width, b.h / im.height), w = im.width * k, h = im.height * k;
+    cc.drawImage(im, b.x + (b.w - w) / 2, b.y + (b.h - h) / 2, w, h);
+  };
   function aplicar(sl, els) {
     const ed = edSlide(sl.id, false);
     els.forEach((e) => {
@@ -946,7 +947,12 @@
       const o = ed && ed.ov[e.id];
       if (o) Object.keys(o).forEach((p) => { if (CAJA.includes(p)) e.box[p] = o[p]; else e[p] = o[p]; });
     });
-    if (ed) ed.extra.forEach((x) => els.push({...x, box: {...x.box}, def: {...x.box}, extra: true}));
+    if (ed) ed.extra.forEach((x) => {
+      if (x.tipo === 'imagen' && !IMGS.has(x.id)) return;
+      const e = {...x, box: {...x.box}, def: {...x.box}, extra: true};
+      if (x.tipo === 'imagen') { e.tipo = 'grafico'; e.modo = 'adapta'; e.esImagen = true; e.draw = dibujaImagen(x.id); }
+      els.push(e);
+    });
     return els;
   }
   const slideActual = () => lista[st.slide];
@@ -966,6 +972,8 @@
   const canvas = $('pr-canvas');
   const tactil = !!(window.matchMedia && matchMedia('(hover: none) and (pointer: coarse)').matches);
   const editando = () => !tactil && $('pr-editar').checked;
+  const verOcultos = () => editando() && $('pr-ver-ocultos').checked;
+  const visible = (e) => !e.hidden || verOcultos();
   let lista = [], elsActual = [];
   function construir(sl, W, H) {
     conFirma = !!sl.firma;
@@ -974,19 +982,32 @@
     return aplicar(sl, els);
   }
   const esquinas = (b) => [[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]];
-  function overlay(c, els, W) {
+  /* Botón × para quitar el elemento seleccionado: encima de su esquina superior derecha */
+  function botonQuitar(b, u, H) {
+    const r = 13 * u, x = b.x + b.w - 34 * u;
+    const y = b.y - r - 6 * u >= 0 ? b.y - r - 6 * u : Math.min(H - r, b.y + b.h + r + 6 * u);
+    return {x, y, r};
+  }
+  function overlay(c, els, W, H) {
     const u = W / (canvas.clientWidth || W);
     c.save();
     els.forEach((e) => {
-      if (e.hidden) return;
+      if (!visible(e)) return;
       const b = e.box, sel = e.id === st.sel;
-      c.setLineDash(sel ? [] : [5 * u, 4 * u]);
+      c.setLineDash(sel && !e.hidden ? [] : [5 * u, 4 * u]);
       c.lineWidth = (sel ? 2.5 : 1.2) * u;
-      c.strokeStyle = sel ? '#f39a1e' : 'rgba(243,154,30,.6)';
+      c.strokeStyle = e.hidden ? (sel ? '#e0303f' : 'rgba(224,48,63,.75)') : sel ? '#f39a1e' : 'rgba(243,154,30,.6)';
       c.strokeRect(b.x, b.y, b.w, b.h);
       if (sel) {
         c.setLineDash([]); const hs = 10 * u;
         esquinas(b).forEach(([x, y]) => { c.fillStyle = '#fff'; c.fillRect(x - hs / 2, y - hs / 2, hs, hs); c.strokeRect(x - hs / 2, y - hs / 2, hs, hs); });
+        if (!e.hidden) {
+          const q = botonQuitar(b, u, H);
+          c.beginPath(); c.arc(q.x, q.y, q.r, 0, 7); c.fillStyle = '#e0303f'; c.fill();
+          c.strokeStyle = '#fff'; c.lineWidth = 2.4 * u; c.beginPath();
+          const d = q.r * .42;
+          c.moveTo(q.x - d, q.y - d); c.lineTo(q.x + d, q.y + d); c.moveTo(q.x + d, q.y - d); c.lineTo(q.x - d, q.y + d); c.stroke();
+        }
       }
     });
     c.restore();
@@ -998,10 +1019,13 @@
     c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     drawFondo(c, W, H, sl.fondo);
     const els = construir(sl, W, H);
-    els.forEach((e) => dibujaEl(c, e));
+    els.forEach((e) => {
+      if (!e.hidden) dibujaEl(c, e);
+      else if (preview && verOcultos()) { c.save(); c.globalAlpha = .3; dibujaEl(c, e, true); c.restore(); }
+    });
     if (preview) {
       if (st.medio === 'insta' && st.formato.insta === 'story' && $('pr-zonas').checked) zonasStory(c, W, H);
-      if (editando()) overlay(c, els, W);
+      if (editando()) overlay(c, els, W, H);
     }
     return els;
   }
@@ -1012,7 +1036,7 @@
     if (st.slide < 0) st.slide = 0;
     const sl = lista[st.slide]; if (!sl) return;
     elsActual = pinta(canvas, sl, W, H, Math.min(1, 1400 / Math.max(W, H)), true);
-    if (st.sel && !elsActual.some((e) => e.id === st.sel && !e.hidden)) st.sel = null;
+    if (st.sel && !elsActual.some((e) => e.id === st.sel && visible(e))) st.sel = null;
     actualizaHerramientas();
     if (soloPrincipal) return;
     canvas.setAttribute('aria-label', sl.alt);
@@ -1043,7 +1067,11 @@
     return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height, W / r.width];
   }
   function bajo(x, y, u) {
-    const sel = elsActual.find((e) => e.id === st.sel && !e.hidden);
+    const sel = elsActual.find((e) => e.id === st.sel && visible(e));
+    if (sel && !sel.hidden) {
+      const q = botonQuitar(sel.box, u, dims()[1]);
+      if (Math.hypot(x - q.x, y - q.y) <= q.r + 3 * u) return {el: sel, modo: 'quitar'};
+    }
     if (sel) {
       const i = esquinas(sel.box).findIndex(([cx, cy]) => Math.abs(cx - x) < 10 * u && Math.abs(cy - y) < 10 * u);
       if (i >= 0) return {el: sel, modo: i};
@@ -1052,7 +1080,7 @@
     let best = null;
     elsActual.forEach((e) => {
       const b = e.box;
-      if (!e.hidden && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h && (!best || b.w * b.h < best.box.w * best.box.h)) best = e;
+      if (visible(e) && x >= b.x && x <= b.x + b.w && y >= b.y && y <= b.y + b.h && (!best || b.w * b.h < best.box.w * best.box.h)) best = e;
     });
     return best ? {el: best, modo: 'mover'} : null;
   }
@@ -1062,6 +1090,7 @@
     const [x, y, u] = punto(ev);
     const hit = bajo(x, y, u);
     if (!hit) { st.sel = null; render(true); return; }
+    if (hit.modo === 'quitar') { ev.preventDefault(); quitar(hit.el); return; }
     st.sel = hit.el.id;
     drag = {modo: hit.modo, x0: x, y0: y, b0: {...hit.el.box}, el: hit.el, snap: foto(), movido: false};
     try { canvas.setPointerCapture(ev.pointerId); } catch (err) { /* puntero simulado */ }
@@ -1073,7 +1102,7 @@
     const [x, y, u] = punto(ev);
     if (!drag) {
       const hit = bajo(x, y, u);
-      canvas.style.cursor = !hit ? 'default' : hit.modo === 'mover' ? 'move' : (hit.modo === 0 || hit.modo === 3 ? 'nwse-resize' : 'nesw-resize');
+      canvas.style.cursor = !hit ? 'default' : hit.modo === 'quitar' ? 'pointer' : hit.modo === 'mover' ? 'move' : (hit.modo === 0 || hit.modo === 3 ? 'nwse-resize' : 'nesw-resize');
       return;
     }
     const dx = x - drag.x0, dy = y - drag.y0, b0 = drag.b0, b = {...b0}, min = 16 * u;
@@ -1100,8 +1129,10 @@
     $('pr-editar-w').hidden = tactil;
     const el = elsActual.find((e) => e.id === st.sel);
     $('pr-sel-props').hidden = !el;
-    $('pr-sel-nombre').textContent = el ? `Seleccionado: ${el.nombre}` : 'Haz clic en un elemento de la vista previa para seleccionarlo. Arrastra para moverlo y usa las esquinas para cambiar su tamaño.';
+    $('pr-sel-nombre').textContent = el ? `Seleccionado: ${el.nombre}${el.hidden ? ' (quitado)' : ''}` : 'Haz clic en un elemento de la vista previa para seleccionarlo. Arrastra para moverlo, usa las esquinas para cambiar su tamaño y la × roja para quitarlo.';
     if (!el) return;
+    $('pr-sel-ocultar').hidden = !!el.hidden;
+    $('pr-sel-mostrar').hidden = !el.hidden;
     const esTexto = el.tipo === 'texto';
     $('pr-sel-texto-props').hidden = !esTexto;
     $('pr-sel-texto-w').hidden = !el.extra;
@@ -1121,6 +1152,31 @@
   }
   const selEl = () => elsActual.find((e) => e.id === st.sel);
   function cambia(props) { const el = selEl(); if (!el) return; guardaDeshacer(); setProp(el, props); schedule(); }
+  function quitar(el) {
+    guardaDeshacer(); setProp(el, {hidden: true});
+    st.sel = verOcultos() ? el.id : null;
+    schedule();
+    avisa(`«${el.nombre}» quitado. Para recuperarlo: deshacer (↺), «Ver lo quitado» o «Volver a la plantilla».`);
+  }
+  /* Añade imágenes a la imagen que se está viendo, centradas */
+  async function anadirImagenes(files) {
+    const sl = slideActual(); if (!sl || !files.length) return;
+    const [W, H] = dims();
+    guardaDeshacer();
+    let n = 0;
+    for (const file of files) {
+      const im = await leerImagen(file); if (!im) continue;
+      const id = 'imagen-' + Date.now().toString(36) + n;
+      const k = Math.min(W * .5 / im.width, H * .4 / im.height), w = im.width * k, h = im.height * k;
+      IMGS.set(id, im);
+      edSlide(sl.id, true).extra.push({id, nombre: file.name ? `Imagen (${file.name})` : 'Imagen', tipo: 'imagen',
+        box: {x: (W - w) / 2 + n * 30, y: (H - h) / 2 + n * 30, w, h}});
+      st.sel = id; n += 1;
+    }
+    if (n && !tactil && !$('pr-editar').checked) $('pr-editar').checked = true;
+    schedule();
+    if (n) avisa(n > 1 ? `${n} imágenes añadidas: arrástralas para colocarlas` : 'Imagen añadida: arrástrala para colocarla');
+  }
 
   /* ---------- Plantillas guardadas (solo si se pide; en este navegador) ---------- */
   const LS = 'propa.plantillas';
@@ -1131,7 +1187,9 @@
   function edDePlantilla(p) {
     const out = {};
     Object.keys(ED).forEach((k) => { if (k.startsWith(p + '|')) out[k] = ED[k]; });
-    return JSON.parse(JSON.stringify(out));
+    const copia = JSON.parse(JSON.stringify(out));
+    Object.values(copia).forEach((sl) => Object.values(sl).forEach((ed) => { ed.extra = ed.extra.filter((x) => x.tipo !== 'imagen'); }));
+    return copia;
   }
   const paquete = (nombre, desc) => ({tipo: 'propa-plantilla', v: 1, nombre, desc, fecha: new Date().toISOString().slice(0, 10), estado: estado(false), ed: edDePlantilla(st.plantilla)});
   function aplicarPaquete(p) {
@@ -1336,9 +1394,10 @@
     $('pr-regen').addEventListener('click', () => { captionTocado = false; caption(); });
     $('pr-ant').addEventListener('click', () => { st.slide -= 1; st.sel = null; schedule(); });
     $('pr-sig').addEventListener('click', () => { st.slide += 1; st.sel = null; schedule(); });
-    $('pr-logo').addEventListener('change', async (e) => { st.logo = await leerImagen(e.target.files[0]); schedule(); });
+    $('pr-imagenes').addEventListener('change', async (e) => { const fs = Array.from(e.target.files); e.target.value = ''; await anadirImagenes(fs); });
+    $('pr-add-imagen').addEventListener('click', () => $('pr-imagenes').click());
     $('pr-fondo').addEventListener('change', async (e) => { st.fondo = await leerImagen(e.target.files[0]); schedule(); });
-    $('pr-quitar-img').addEventListener('click', () => { st.logo = st.fondo = null; $('pr-logo').value = ''; $('pr-fondo').value = ''; schedule(); });
+    $('pr-quitar-img').addEventListener('click', () => { st.fondo = null; $('pr-fondo').value = ''; schedule(); });
     $('pr-descargar').addEventListener('click', async () => { await fontsOk(); render(false); await descargar(st.slide); });
     $('pr-descargar-todo').addEventListener('click', async () => {
       await fontsOk(); render(false);
@@ -1370,13 +1429,7 @@
       const sl = slideActual(), k = claveEd(); if (!sl || !ED[k] || !ED[k][sl.id]) return;
       guardaDeshacer(); delete ED[k][sl.id]; st.sel = null; schedule();
     });
-    $('pr-mostrar').addEventListener('click', () => {
-      const ed = slideActual() && edSlide(slideActual().id, false); if (!ed) return;
-      guardaDeshacer();
-      Object.values(ed.ov).forEach((o) => { delete o.hidden; });
-      ed.extra.forEach((o) => { delete o.hidden; });
-      schedule();
-    });
+    $('pr-ver-ocultos').addEventListener('change', () => schedule());
     $('pr-sel-texto').addEventListener('input', (e) => { const el = selEl(); if (el) { setProp(el, {text: e.target.value}); schedule(); } });
     $('pr-sel-letra').addEventListener('change', (e) => cambia({family: e.target.value}));
     $('pr-sel-grosor').addEventListener('change', (e) => cambia({weight: +e.target.value}));
@@ -1386,7 +1439,8 @@
     $('pr-sel-color2').addEventListener('input', (e) => { const el = selEl(); if (el) { setProp(el, {color: e.target.value}); schedule(); } });
     $('pr-sel-mayus').addEventListener('change', (e) => cambia({upper: e.target.checked}));
     $('pr-sel-centrar').addEventListener('click', () => { const el = selEl(); if (el) cambia({x: (dims()[0] - el.box.w) / 2}); });
-    $('pr-sel-ocultar').addEventListener('click', () => { cambia({hidden: true}); st.sel = null; });
+    $('pr-sel-ocultar').addEventListener('click', () => { const el = selEl(); if (el) quitar(el); });
+    $('pr-sel-mostrar').addEventListener('click', () => cambia({hidden: false}));
     $('pr-sel-reset').addEventListener('click', () => {
       const el = selEl(), ed = slideActual() && edSlide(slideActual().id, false);
       if (!el || !ed || !ed.ov[el.id]) return;
@@ -1428,7 +1482,7 @@
         const paso = (e.shiftKey ? 10 : 1) * Math.min(...dims()) / 1080;
         const mov = {ArrowLeft: [-paso, 0], ArrowRight: [paso, 0], ArrowUp: [0, -paso], ArrowDown: [0, paso]}[e.key];
         if (mov) { e.preventDefault(); cambia({x: el.box.x + mov[0], y: el.box.y + mov[1]}); return; }
-        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (el.extra) $('pr-sel-borrar').click(); else $('pr-sel-ocultar').click(); return; }
+        if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); if (!el.hidden) quitar(el); return; }
         if (e.key === 'Escape') { st.sel = null; schedule(); return; }
       }
       if (!/Arrow(Left|Right)/.test(e.key)) return;

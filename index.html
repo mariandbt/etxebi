@@ -214,6 +214,7 @@
   #pr-edit-tools, #pr-sel-props, #pr-sel-texto-props { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
   #pr-edit-tools[hidden], #pr-sel-props[hidden], #pr-sel-texto-props[hidden] { display: none !important; }
   #pr-sel-nombre { font-weight: var(--cds-font-weight-medium); color: var(--color-fg); }
+  .pr-icono { font-size: 20px; line-height: 1; padding: 4px 12px; }
   .pr-color { width: 100%; height: 38px; border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); background: var(--color-panel); padding: 2px; }
   .pr-mis-wrap { display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
   .pr-mis-t { margin: 0; font-weight: var(--cds-font-weight-medium); }
@@ -785,10 +786,10 @@
             <label class="pr-f"><span>Dirección del QR</span><input class="pr-in" id="pr-url" value="https://mariandbt.github.io/etxebi/"></label>
             <label class="pr-chk" data-solo-medio="insta"><input type="checkbox" id="pr-final" checked> <span>Última imagen del carrusel con la web y el QR</span></label>
             <div class="pr-row">
-              <label class="pr-f"><span>Logotipo (PNG o SVG)</span><input type="file" class="pr-file" id="pr-logo" accept="image/*"></label>
+              <label class="pr-f"><span>Añadir imágenes (a la imagen que estás viendo; luego se pueden mover)</span><input type="file" class="pr-file" id="pr-imagenes" accept="image/*" multiple></label>
               <label class="pr-f" data-solo="lema dato"><span>Foto de fondo</span><input type="file" class="pr-file" id="pr-fondo" accept="image/*"></label>
             </div>
-            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-quitar-img">Quitar logotipo y foto</button>
+            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-quitar-img">Quitar la foto de fondo</button>
             <label class="pr-chk" data-solo-formato="story"><input type="checkbox" id="pr-zonas" checked> <span>Ver en la vista previa las zonas que tapa Instagram (no salen en la imagen)</span></label>
           </fieldset>
         </form>
@@ -814,11 +815,12 @@
             <p class="hs-srcline" id="pr-edit-nota" hidden>En el móvil solo se pueden cambiar los textos. Para mover elementos y cambiar su tamaño, usa un ordenador.</p>
             <div id="pr-edit-tools" hidden>
               <div class="pr-actions">
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s pr-icono" id="pr-deshacer" aria-label="Deshacer" title="Deshacer">↺</button>
                 <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-add-texto">Añadir cuadro de texto</button>
-                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-deshacer">Deshacer</button>
-                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-mostrar">Mostrar ocultos</button>
+                <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-add-imagen">Añadir imagen</button>
                 <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-restablecer">Volver a la plantilla</button>
               </div>
+              <label class="pr-chk"><input type="checkbox" id="pr-ver-ocultos"> <span>Ver lo quitado (semitransparente y con borde rojo; no sale en las descargas)</span></label>
               <p class="hs-srcline" id="pr-sel-nombre"></p>
               <div id="pr-sel-props" hidden>
                 <label class="pr-f" id="pr-sel-texto-w"><span>Texto</span><textarea class="pr-in" id="pr-sel-texto" rows="2"></textarea></label>
@@ -835,12 +837,13 @@
                 </div>
                 <div class="pr-actions">
                   <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-centrar">Centrar en horizontal</button>
-                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-ocultar">Ocultar</button>
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-ocultar">Quitar</button>
+                  <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-mostrar">Volver a mostrar</button>
                   <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-reset">Deshacer cambios de este elemento</button>
                   <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-sel-borrar">Eliminar</button>
                 </div>
               </div>
-              <p class="hs-srcline">Atajos: flechas para mover (con Mayúsculas, más rápido), Supr para ocultar, Esc para soltar. Los cambios no se guardan en ningún sitio: se pierden al recargar la página.</p>
+              <p class="hs-srcline">Atajos: flechas para mover (con Mayúsculas, más rápido), Supr para quitar, Esc para soltar. Los cambios no se guardan en ningún sitio: se pierden al recargar la página.</p>
             </div>
           </div>
 
@@ -852,7 +855,7 @@
           <div class="pr-guardar" id="pr-guardar-form" hidden>
             <label class="pr-f"><span>Nombre</span><input class="pr-in" id="pr-g-nombre" maxlength="60"></label>
             <label class="pr-f"><span>Descripción</span><textarea class="pr-in" id="pr-g-desc" rows="2" maxlength="200"></textarea></label>
-            <p class="hs-srcline">Se guarda en este navegador, con los textos, los colores y los cambios de diseño (no el logotipo ni la foto). Para pasársela a otra persona, usa «Exportar» en la lista de «Mis plantillas».</p>
+            <p class="hs-srcline">Se guarda en este navegador, con los textos, los colores y los cambios de diseño (no las imágenes añadidas ni la foto de fondo). Para pasársela a otra persona, usa «Exportar» en la lista de «Mis plantillas».</p>
             <div class="pr-actions">
               <button type="button" class="pr-btn" id="pr-g-ok">Guardar</button>
               <button type="button" class="pr-btn pr-btn-2" id="pr-g-cancelar">Cancelar</button>
