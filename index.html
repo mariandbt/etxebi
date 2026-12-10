@@ -58,6 +58,7 @@
 <script src="datos/espana.js"></script>
 <script src="datos/donostia.js"></script>
 <script src="datos/hoteles.js"></script>
+<script src="datos/hoteles_precio.js"></script>
 <script src="js/dash.js"></script>
 <style>
   .hs { max-width: none; margin: 0; display: flex; flex-direction: column; gap: var(--cds-gap-xl); color: var(--color-fg); font-family: var(--font-anthropic-sans); }
@@ -207,6 +208,8 @@
   #pr-tam { text-align: center; }
   .pr-thumbs { display: flex; gap: 6px; overflow-x: auto; justify-content: center; padding-bottom: 4px; }
   .pr-thumbs:empty { display: none; }
+  .pr-paginas { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .pr-paginas[hidden] { display: none; }
   .pr-thumbs canvas { height: 72px; width: auto; border: 2px solid transparent; border-radius: 2px; cursor: pointer; flex: none; }
   .pr-thumbs canvas[aria-current="true"] { border-color: #f39a1e; }
   .pr-edit, .pr-guardar { display: flex; flex-direction: column; gap: var(--cds-gap-sm); border-top: 1px solid var(--color-border-line); padding-top: var(--cds-pad-md); }
@@ -754,7 +757,11 @@
               <option value="no">No mostrar</option>
             </select></label>
             <label class="pr-chk"><input type="checkbox" id="pr-portada" checked> <span>Portada con título</span></label>
-            <label class="pr-chk"><input type="checkbox" id="pr-plot" checked> <span>Gráfico de la evolución</span></label>
+            <label class="pr-f"><span>Gráfico</span><select class="dash-select" id="pr-plot">
+              <option value="precio">Precio medio de una habitación de hotel por noche (INE)</option>
+              <option value="evolucion">Evolución del dato del mapa</option>
+              <option value="no">Sin gráfico</option>
+            </select></label>
           </fieldset>
 
           <fieldset class="pr-fs">
@@ -802,6 +809,11 @@
           </div>
           <p class="hs-srcline" id="pr-tam"></p>
           <div class="pr-thumbs" id="pr-thumbs"></div>
+          <div class="pr-paginas" id="pr-paginas">
+            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-anadir">+ Añadir página después de esta</button>
+            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-quitar">− Quitar esta página</button>
+            <button type="button" class="pr-btn pr-btn-2 pr-btn-s" id="pr-pag-recuperar" hidden></button>
+          </div>
           <div class="pr-actions">
             <button type="button" class="pr-btn" id="pr-descargar">Descargar imagen</button>
             <button type="button" class="pr-btn" id="pr-descargar-todo">Descargar todas</button>

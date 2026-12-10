@@ -40,6 +40,8 @@
   const L = {
     es: {
       fuente: 'Fuente', masDatos: 'Más datos, el mapa por barrios y todas las fuentes', desliza: 'Desliza', evolucion: 'Evolución',
+      precioHot: 'Lo que cobra un hotel por una habitación y noche (media del año)', precioFuente: 'precio de los hoteles: INE', precioCorto: 'Hotel: precio por noche',
+      precioNota: 'Precio de los hoteles: tarifa media por habitación ocupada y noche (ADR), media de los 12 meses. El INE solo la da para Donostia desde 2021.',
       lema: 'La vivienda es un derecho, no un negocio', lemaDet: 'Etxebizitza eskubidea da, ez negozioa',
       hoteles: 'hoteles', alojamientos: 'alojamientos turísticos', hotel: 'Hotel: más grande cuantas más estrellas', hotelesHoy: 'Hoteles: todos los que existen hoy, sin fecha de apertura.',
       hotelesAnio: 'Hoteles: según su año de apertura.', alt: 'Imagen', mapaDe: 'Mapa de Donostia en', comoPuntos: 'marcados como puntos', yHoteles: 'y', comoEstrellas: 'alojamientos como estrellas',
@@ -49,6 +51,8 @@
     },
     eu: {
       fuente: 'Iturria', masDatos: 'Datu gehiago, auzoen mapa eta iturri guztiak', desliza: 'Pasatu', evolucion: 'Bilakaera',
+      precioHot: 'Hotel batek logela bat gau batez kobratzen duena (urteko batez bestekoa)', precioFuente: 'hotelen prezioa: INE', precioCorto: 'Hotela: gaueko prezioa',
+      precioNota: 'Hotelen prezioa: okupatutako logelako eta gaueko batez besteko tarifa (ADR), 12 hilabeteen batez bestekoa. INEk 2021etik aurrera bakarrik ematen du Donostiarako.',
       lema: 'Etxebizitza eskubidea da, ez negozioa', lemaDet: 'La vivienda es un derecho, no un negocio',
       hoteles: 'hotel', alojamientos: 'turismo-ostatu', hotel: 'Hotela: zenbat eta izar gehiago, handiagoa', hotelesHoy: 'Hotelak: gaur egun daudenak, irekitze-datarik gabe.',
       hotelesAnio: 'Hotelak: irekitze-urtearen arabera.', alt: 'Irudia', mapaDe: 'Donostiako mapa,', comoPuntos: 'puntu gisa', yHoteles: 'eta', comoEstrellas: 'ostatu izar gisa',
@@ -585,9 +589,26 @@
     });
     return dry ? y + 14 * s - y0 : y + 14 * s;
   }
+  /* Qué enseña el gráfico del mapa: el precio de los hoteles (INE) o la evolución del dato del mapa */
+  const PRECIO = (window.HS_HOTELES_PRECIO && window.HS_HOTELES_PRECIO.anual) || [];
+  function plotModo() {
+    const v = $('pr-plot').value;
+    return v === 'precio' && !PRECIO.length ? 'evolucion' : v;
+  }
+  function plotDatos() {
+    if (plotModo() === 'precio') {
+      const serie = PRECIO.map((d) => [d.year, d.adr_eur]);
+      return {serie, marcas: serie.map((d) => d[0]), fmt: (v) => `${nf(Math.round(v))} €`, titulo: t('precioHot'), corto: t('precioCorto')};
+    }
+    const [a, b] = rango(), serie = [];
+    for (let yy = a; yy <= b; yy++) serie.push([yy, cuenta(yy)]);
+    return {serie, marcas: anios(), fmt: nf, titulo: `${t('evolucion')}: ${capaTxt().u}`, corto: t('evolucion')};
+  }
   function drawPlot(c, x, y, w, h, s) {
-    const T = tema(), [a, b] = rango(), ys = anios();
-    const serie = []; for (let yy = a; yy <= b; yy++) serie.push([yy, cuenta(yy)]);
+    const T = tema(), P = plotDatos(), serie = P.serie, ys = P.marcas;
+    if (!serie.length) return;
+    const a = serie[0][0], b = serie[serie.length - 1][0], valor = new Map(serie);
+    const cuenta = (yy) => valor.get(yy) || 0;
     const max = Math.max(1, ...serie.map((d) => d[1]));
     const fs = 24 * s, padB = fs * 2, padT = fs * 2.2, padL = 8 * s, padR = 8 * s;
     const X = (yy) => x + padL + (b === a ? 0 : (yy - a) / (b - a)) * (w - padL - padR);
@@ -600,11 +621,14 @@
     c.strokeStyle = T.punto; c.lineWidth = 5 * s; c.lineJoin = 'round'; c.stroke();
     c.strokeStyle = T.linea; c.lineWidth = 2 * s; c.beginPath(); c.moveTo(x + padL, Y(0)); c.lineTo(x + w - padR, Y(0)); c.stroke();
     c.font = `600 ${fs}px ${SANS}`;
+    /* Si no caben todas las etiquetas, solo la primera y la última */
+    const caben = ys.length < 3 || (X(ys[ys.length - 1]) - X(ys[0])) / (ys.length - 1) > fs * 3.4;
     ys.forEach((yy, i) => {
       const v = cuenta(yy), px = X(yy), py = Y(v);
+      if (!caben && i > 0 && i < ys.length - 1) { c.fillStyle = T.fg; c.beginPath(); c.arc(px, py, 7 * s, 0, Math.PI * 2); c.fill(); return; }
       c.fillStyle = T.fg; c.beginPath(); c.arc(px, py, 9 * s, 0, Math.PI * 2); c.fill();
       c.textAlign = i === 0 ? 'left' : i === ys.length - 1 ? 'right' : 'center';
-      c.fillText(nf(v), px, py - 18 * s);
+      c.fillText(P.fmt(v), px, py - 18 * s);
       c.fillStyle = T.muted; c.fillText(String(yy), px, y + h - fs * .6);
     });
     c.textAlign = 'left';
@@ -756,8 +780,9 @@
     }];
   }
   function slidesMapa() {
-    const ys = anios(), plot = $('pr-plot').checked, portada = $('pr-portada').checked;
-    const nota = notaMapa();
+    const ys = anios(), plot = plotModo() !== 'no', portada = $('pr-portada').checked;
+    const precio = plotModo() === 'precio', P = plot ? plotDatos() : null;
+    const nota = notaMapa() + (precio ? ' ' + t('precioNota') : '');
     const conHot = $('pr-hoteles').value !== 'no';
     const altEtapa = (yy) => `${t('mapaDe')} ${yy}: ${nf(cuenta(yy))} ${capaTxt().u} ${t('comoPuntos')}` + (conHot ? ` ${t('yHoteles')} ${nf(hoteles(yy).length)} ${t('comoEstrellas')}.` : '.');
     const leyenda = (x, y, w, s) => {
@@ -791,7 +816,7 @@
               els.push(...etapaEls(cx, cy, g.cw, yy, s, false, '-' + i).els);
               els.push(GR('mapa-' + i, `Mapa de ${yy}`, {x: cx, y: cy + head, w: g.cw, h: g.ch}, (cc, b) => drawMap(cc, b.x, b.y, b.w, b.h, yy)));
             } else {
-              els.push(TX('plot-titulo', 'Título del gráfico', t('evolucion'), {x: cx, y: cy, w: g.cw, h: 60 * s}, {size: 52 * s, weight: 800, family: 'serif', lh: 1.15, oneLine: true}));
+              els.push(TX('plot-titulo', 'Título del gráfico', P.corto, {x: cx, y: cy, w: g.cw, h: 60 * s}, {size: 52 * s, weight: 800, family: 'serif', lh: 1.15, oneLine: true}));
               els.push(GR('plot', 'Gráfico', {x: cx, y: cy + head, w: g.cw, h: g.ch}, (cc, b) => drawPlot(cc, b.x, b.y, b.w, b.h, s)));
             }
           }
@@ -837,11 +862,11 @@
     }));
     if (plot) out.push({
       id: 'grafico',
-      alt: `${t('evolucion')}: ` + ys.map((yy) => `${yy}, ${nf(cuenta(yy))}`).join('; ') + ` ${capaTxt().u}.`,
+      alt: `${P.titulo}: ` + P.marcas.map((yy) => `${yy}, ${P.fmt(new Map(P.serie).get(yy) || 0)}`).join('; ') + '.',
       build(W, H) {
-        const f = marco(W, H, {nota, qr: qrEn()}), s = f.s, k = kickerEls(f, val('pr-kicker'));
+        const f = marco(W, H, {nota: precio ? t('precioNota') : nota, qr: qrEn()}), s = f.s, k = kickerEls(f, val('pr-kicker'));
         const els = f.els.concat(k.els);
-        const tb = apilar([{id: 'plot-titulo', nombre: 'Título del gráfico', text: `${t('evolucion')}: ${capaTxt().u}`, size: 70 * s, weight: 800, family: 'serif', lh: 1.1}], f.x, k.y, f.w, 200 * s);
+        const tb = apilar([{id: 'plot-titulo', nombre: 'Título del gráfico', text: P.titulo, size: 70 * s, weight: 800, family: 'serif', lh: 1.1}], f.x, k.y, f.w, 200 * s);
         els.push(...tb);
         const y = (tb.length ? tb.bottom : k.y) + 40 * s;
         els.push(GR('plot', 'Gráfico', {x: f.x, y, w: f.w, h: f.y + f.h - y}, (cc, b) => drawPlot(cc, b.x, b.y, b.w, b.h, s)));
@@ -869,10 +894,38 @@
       },
     };
   }
+  /* Página añadida: el marco de la plantilla (antetítulo, pie, línea) sin contenido;
+     su título y su texto son cuadros de texto que se rellenan al editar */
+  function slideBlanco(id) {
+    return {
+      id, blanco: true,
+      alt: idioma() === 'eu' ? 'Orri gehigarria' : 'Página añadida',
+      build(W, H) {
+        const f = marco(W, H, {qr: false, fuente: false}), k = kickerEls(f, val('pr-kicker'));
+        return f.els.concat(k.els);
+      },
+    };
+  }
+  /* Páginas añadidas y quitadas: ED[clave]._paginas = {quitadas: [id], extra: [{id, tras}]} */
+  const paginas = (crear) => {
+    const k = claveEd();
+    if (!ED[k]) { if (!crear) return null; ED[k] = {}; }
+    if (!ED[k]._paginas) { if (!crear) return null; ED[k]._paginas = {ov: {}, extra: [], quitadas: []}; }
+    return ED[k]._paginas;
+  };
   function slides() {
     const f = {dato: slidesDato, antes: slidesAntes, barrio: slidesBarrio, lema: slidesLema, mapa: slidesMapa}[st.plantilla];
-    const out = f ? f() : [];
+    let out = f ? f() : [];
     if (st.medio === 'insta' && $('pr-final').checked) out.push(slideFinal());
+    const pg = st.medio === 'insta' && paginas(false);
+    if (pg) {
+      pg.extra.forEach((x) => {
+        const i = out.findIndex((sl) => sl.id === x.tras);
+        out.splice(i < 0 ? out.length : i + 1, 0, slideBlanco(x.id));
+      });
+      const quedan = out.filter((sl) => !pg.quitadas.includes(sl.id));
+      out = quedan.length ? quedan : out.slice(0, 1);
+    }
     if (out.length) out[0].firma = true;
     return out;
   }
@@ -900,7 +953,7 @@
       setDefaults({kicker: t('barrioKicker'), titulo: o ? o.textContent : '', detalle: '', fuente: t('barrioFuente')}, force);
     } else if (st.plantilla === 'mapa') {
       const tx = capaTxt();
-      const fuente = tx.fuente + ($('pr-hoteles').value !== 'no' ? '; ' + HOTEL_FUENTE[eu ? 'eu' : 'es'] : '');
+      const fuente = tx.fuente + ($('pr-hoteles').value !== 'no' ? '; ' + HOTEL_FUENTE[eu ? 'eu' : 'es'] : '') + (plotModo() === 'precio' ? '; ' + t('precioFuente') : '');
       setDefaults({kicker: 'Donostia', titulo: tx.tit, detalle: `${anios().join(' · ')}. ${tx.punto}.`, fuente}, force);
     }
   }
@@ -1051,6 +1104,11 @@
       th.appendChild(cv);
     });
     $('pr-ant').disabled = st.slide === 0; $('pr-sig').disabled = st.slide >= lista.length - 1;
+    $('pr-paginas').hidden = st.medio !== 'insta';
+    $('pr-pag-quitar').disabled = lista.length < 2;
+    const pg = paginas(false), nq = pg ? pg.quitadas.length : 0;
+    $('pr-pag-recuperar').hidden = !nq;
+    $('pr-pag-recuperar').textContent = `Recuperar las páginas quitadas (${nq})`;
     $('pr-descargar-todo').hidden = lista.length < 2;
     $('pr-descargar').textContent = lista.length > 1 ? `Descargar esta imagen (${st.slide + 1} de ${lista.length})` : 'Descargar imagen';
     $('pr-descargar-todo').textContent = `Descargar las ${lista.length}`;
@@ -1188,7 +1246,7 @@
     const out = {};
     Object.keys(ED).forEach((k) => { if (k.startsWith(p + '|')) out[k] = ED[k]; });
     const copia = JSON.parse(JSON.stringify(out));
-    Object.values(copia).forEach((sl) => Object.values(sl).forEach((ed) => { ed.extra = ed.extra.filter((x) => x.tipo !== 'imagen'); }));
+    Object.values(copia).forEach((sl) => Object.values(sl).forEach((ed) => { if (ed.extra) ed.extra = ed.extra.filter((x) => x.tipo !== 'imagen'); }));
     return copia;
   }
   const paquete = (nombre, desc) => ({tipo: 'propa-plantilla', v: 1, nombre, desc, fecha: new Date().toISOString().slice(0, 10), estado: estado(false), ed: edDePlantilla(st.plantilla)});
@@ -1313,7 +1371,9 @@
     setMedio(st.medio, true); setPlantilla(st.plantilla, true);
     Object.keys(e.f || {}).forEach((id) => {
       const el = $(id); if (!el || el.type === 'file' || !$('pr-form').contains(el)) return;
-      if (el.type === 'checkbox') el.checked = !!e.f[id]; else el.value = e.f[id];
+      let v = e.f[id];
+      if (id === 'pr-plot' && (v === 0 || v === 1 || v === '0' || v === '1')) v = +v ? 'evolucion' : 'no';
+      if (el.type === 'checkbox') el.checked = !!v; else el.value = v;
     });
     st.formato[st.medio] = $('pr-formato').value;
     st.slide = +e.s || 0;
@@ -1387,6 +1447,7 @@
       st.slide = 0; defaults(false); captionTocado = false; schedule();
     }));
     $('pr-hoteles').addEventListener('change', () => { defaults(false); schedule(); });
+    $('pr-plot').addEventListener('change', () => { defaults(false); captionTocado = false; schedule(); });
     $('pr-anios').addEventListener('change', () => { defaults(false); schedule(); });
     $('pr-form').addEventListener('input', () => schedule());
     $('pr-form').addEventListener('change', (e) => { if (e.target.type === 'checkbox') schedule(); });
@@ -1430,6 +1491,33 @@
       guardaDeshacer(); delete ED[k][sl.id]; st.sel = null; schedule();
     });
     $('pr-ver-ocultos').addEventListener('change', () => schedule());
+    $('pr-pag-anadir').addEventListener('click', () => {
+      const sl = slideActual(); if (!sl) return;
+      const [W, H] = dims(), s = Math.min(W, H) / 1080;
+      guardaDeshacer();
+      const id = 'pagina-' + Date.now().toString(36);
+      paginas(true).extra.push({id, tras: sl.id});
+      const f = marco(W, H, {qr: false, fuente: false}), k = kickerEls(f, val('pr-kicker'));
+      const base = {tipo: 'texto', weight: 400, family: 'sans', color: 'fg', align: 'left', valign: 'top', upper: false, oneLine: false, text: ''};
+      edSlide(id, true).extra.push(
+        {...base, id: id + '-titulo', nombre: 'Título', box: {x: f.x, y: k.y, w: f.w, h: 260 * s}, size: 96 * s, weight: 800, family: 'serif', lh: 1.05, upper: true},
+        {...base, id: id + '-texto', nombre: 'Texto', box: {x: f.x, y: k.y + 300 * s, w: f.w, h: Math.max(200 * s, f.y + f.h - k.y - 340 * s)}, size: 44 * s, lh: 1.35});
+      st.slide += 1; st.sel = id + '-titulo';
+      if (!tactil) $('pr-editar').checked = true;
+      schedule();
+      if (!tactil) setTimeout(() => $('pr-sel-texto').focus(), 60);
+      avisa(tactil ? 'Página añadida. Para escribir en ella hace falta un ordenador.' : 'Página añadida: escribe el título y el texto en el cuadro «Texto», o quita los cuadros que no necesites.');
+    });
+    $('pr-pag-quitar').addEventListener('click', () => {
+      const sl = slideActual(); if (!sl || lista.length < 2) return;
+      guardaDeshacer();
+      const pg = paginas(true);
+      if (sl.blanco) { pg.extra = pg.extra.filter((x) => x.id !== sl.id); delete ED[claveEd()][sl.id]; }
+      else pg.quitadas.push(sl.id);
+      st.sel = null; schedule();
+      avisa(sl.blanco ? 'Página borrada (↺ para deshacer)' : 'Página quitada: recupérala con ↺ o con «Recuperar las páginas quitadas»');
+    });
+    $('pr-pag-recuperar').addEventListener('click', () => { const pg = paginas(false); if (!pg) return; guardaDeshacer(); pg.quitadas = []; schedule(); });
     $('pr-sel-texto').addEventListener('input', (e) => { const el = selEl(); if (el) { setProp(el, {text: e.target.value}); schedule(); } });
     $('pr-sel-letra').addEventListener('change', (e) => cambia({family: e.target.value}));
     $('pr-sel-grosor').addEventListener('change', (e) => cambia({weight: +e.target.value}));
