@@ -19,6 +19,10 @@ REGIONS = ['Andalucía', 'Aragón', 'Asturias, Principado de', 'Balears, Illes',
            'Castilla y León', 'Castilla - La Mancha', 'Cataluña', 'Comunitat Valenciana', 'Extremadura',
            'Galicia', 'Madrid, Comunidad de', 'Murcia, Región de', 'Navarra, Comunidad Foral de',
            'País Vasco', 'Rioja, La', 'Ceuta', 'Melilla']
+# Comunidades de una sola provincia (y las ciudades autónomas): el INE da una sola serie con el mismo nombre
+# para la comunidad y para la provincia, así que en el ranking de provincias también cuentan.
+UNIPROVINCIALES = {'Asturias, Principado de', 'Balears, Illes', 'Cantabria', 'Madrid, Comunidad de', 'Murcia, Región de',
+                   'Navarra, Comunidad Foral de', 'Rioja, La', 'Ceuta', 'Melilla'}
 
 
 class Crudo:
@@ -119,7 +123,7 @@ def estado(c):
                                         for k, v in sorted(counts['Total Nacional'].items())]
     prov = []
     for name, d in pct.items():
-        if name in REGIONS or name == 'Total Nacional':
+        if (name in REGIONS and name not in UNIPROVINCIALES) or name == 'Total Nacional':
             continue
         prov.append({'province': girar(name), 'period': lastp, 'tourist_dwellings': int(counts.get(name, {}).get(lastp, 0)),
                      'pct_of_dwellings': d.get(lastp)})
@@ -376,6 +380,8 @@ def hego(c):
 CENSO_BARRIO = {'AIETE': 1, 'ALTZA': 2, 'AMARABERRI': 3, 'ANTIGUA': 4, 'AÑORGA': 5, 'ATEGORRIETA - ULIA': 6,
                 'ERDIALDEA': 7, 'EGIA': 8, 'GROS': 9, 'IBAETA': 10, 'IGELDO': 11, 'INTXAURRONDO': 12, 'LOIOLA': 13,
                 'MARTUTENE': 14, 'MIRAKRUZ - BIDEBIETA': 15, 'MIRAMON - ZORROAGA': 16, 'ZUBIETA': 17, 'LANDARBASO': 18}
+# Más plazas que esto en una fila del censo municipal = un edificio entero, no un piso ni una habitación
+CENSO_MAX_PLAZAS = 20
 TIPO_PLAZA = {'Hoteles': 'Hoteles', 'Hotel-Apartamento': 'Hoteles', 'Pensiones': 'Pensiones y hostales',
               'Apartamentos': 'Apartamentos turísticos', 'Albergues': 'Albergues', 'Campings': 'Campings'}
 # Recuentos de mayo de 2024 publicados en la memoria de la zona tensionada (no se pueden volver a descargar)
@@ -443,6 +449,7 @@ def turismo(c):
     # 1. Establecimientos (hoteles, pensiones, albergues, campings…), con su ubicación
     por_tipo = defaultdict(lambda: {'establecimientos': 0, 'plazas': 0})
     por_barrio = defaultdict(lambda: defaultdict(int))
+    ya_contados = set()  # (barrio, plazas) de los establecimientos grandes, para no contarlos dos veces con el censo
     for fn in ('oe_hoteles.json', 'oe_albergues.json', 'oe_campings.json'):
         for r in c.json(fn):
             if not es_donostia(r.get('municipality', '')):
@@ -457,6 +464,7 @@ def turismo(c):
                 cod = None
             if cod:
                 por_barrio[cod]['establecimientos'] += plazas
+                ya_contados.add((cod, int(plazas)))
     # 2. Registro vasco de pisos y habitaciones turísticas (REATE)
     reate = {}
     for fn, tipo in (('oe_vut_viviendas.json', 'Pisos turísticos'), ('oe_vut_habitaciones.json', 'Habitaciones turísticas')):
@@ -475,6 +483,15 @@ def turismo(c):
     cb = defaultdict(lambda: {'pisos': 0, 'habitaciones': 0, 'plazas': 0})
     for r in censo:
         cod = CENSO_BARRIO.get((r.get('Auzoa') or '').strip().upper())
+        # El censo incluye algún edificio entero, no un piso: Portuetxe 35 (Ibaeta), 476 plazas, es la residencia
+        # de estudiantes Livensa Living, inscrita en el registro vasco como apartamentos turísticos (TSS00117) y ya
+        # contada arriba entre los establecimientos. Ningún piso turístico del REATE pasa de 8 plazas.
+        pl = _num(r.get('plazak')) or 0
+        if pl > CENSO_MAX_PLAZAS and (cod, int(pl)) in ya_contados:
+            print(f'   censo: se descarta {r.get("helbidea")} ({int(pl)} plazas), ya contado como establecimiento')
+            continue
+        if pl > CENSO_MAX_PLAZAS:
+            raise ValueError(f'censo: {r.get("helbidea")} tiene {pl} plazas y no es un establecimiento conocido; revisarlo')
         k = 'pisos' if r.get('Mota') == 'VUT' else 'habitaciones'
         cb[cod][k] += 1
         cb[cod]['plazas'] += _num(r.get('plazak')) or 0
@@ -791,6 +808,46 @@ def renta(c):
     return D
 
 
+def _eustat_viv_barrio(c, nombre):
+    """Filas de Donostia (ciudad y barrios) de la tabla de Eustat de viviendas por barrio."""
+    with open(c.ruta(nombre), encoding='utf-8-sig') as f:
+        filas = list(csv.reader(f, delimiter=';'))
+    fecha = re.search(r'(\d{2})/(\d{2})/(\d{4})', filas[0][0] if filas and filas[0] else '')
+    if not fecha:
+        raise ValueError(f'Eustat {nombre}: no se encuentra la fecha en el título')
+    year = int(fecha.group(3))
+
+    def num(v):
+        v = v.strip()
+        return 0 if v in ('.', '-', '') else int(v.replace('.', ''))
+    i = next((i for i, r in enumerate(filas) if r and r[0].strip().startswith('Donostia')), None)
+    if i is None:
+        raise ValueError(f'Eustat {nombre}: no está Donostia')
+    out = []
+    for j, r in enumerate(filas[i:]):
+        nom = r[0].strip()
+        cod = 0 if j == 0 else BARRIO_ECVI.get(nom)
+        if cod is None:
+            break  # se acaba el bloque de Donostia (sigue otro municipio)
+        tot, princ, resto = num(r[2]), num(r[3]), num(r[4])  # viviendas familiares: total, principales, resto
+        if princ + resto != tot:
+            raise ValueError(f'Eustat {nombre}: en {nom} no cuadran las viviendas')
+        out.append({'year': year, 'code': cod, 'barrio': 'Donostia' if cod == 0 else NOMBRE_BARRIO[cod], 'viviendas': tot,
+                    'con_empadronados': princ, 'sin_empadronados': resto, 'pct_sin_empadronados': round(resto / tot * 100, 1) if tot else None})
+    if len(out) < 17 or sum(r['sin_empadronados'] for r in out[1:]) != out[0]['sin_empadronados']:
+        raise ValueError(f'Eustat {nombre}: faltan barrios de Donostia o no suman el total')
+    return out
+
+
+def viviendas_barrio(c):
+    """Viviendas con alguien empadronado y sin nadie empadronado por barrio (Eustat). Cada archivo trae un año;
+    los años que ya no se descargan se conservan de la versión anterior."""
+    nuevas = _eustat_viv_barrio(c, 'eustat_viv_barrio.csv') + _eustat_viv_barrio(c, 'eustat_viv_barrio_2021.csv')
+    anos = {r['year'] for r in nuevas}
+    previas = [r for r in c.previo['donostia']['datasets'].get('dss_viviendas_barrio', []) if r['year'] not in anos]
+    return {'dss_viviendas_barrio': sorted(previas + nuevas, key=lambda r: (r['year'], r['code']))}
+
+
 def donostia_abiertos(c):
     """Padrón, desahucios, VPO e Inside Airbnb (antes se copiaban a mano)."""
     D = {}
@@ -977,4 +1034,4 @@ def pisos_turisticos(c):
     return {'dss_vut_registro': filas, 'dss_referencia': ref}
 
 
-PASOS = [('estado', estado), ('gipuzkoa', gipuzkoa), ('donostia', donostia), ('turismo', turismo), ('hego', hego), ('alquiler_dss', alquiler_dss), ('alquiler_heh', alquiler_heh), ('compraventas', compraventas), ('renta', renta), ('donostia_abiertos', donostia_abiertos), ('pisos_turisticos', pisos_turisticos)]
+PASOS = [('estado', estado), ('gipuzkoa', gipuzkoa), ('donostia', donostia), ('turismo', turismo), ('hego', hego), ('alquiler_dss', alquiler_dss), ('alquiler_heh', alquiler_heh), ('compraventas', compraventas), ('renta', renta), ('donostia_abiertos', donostia_abiertos), ('pisos_turisticos', pisos_turisticos), ('viviendas_barrio', viviendas_barrio)]
